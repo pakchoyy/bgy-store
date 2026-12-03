@@ -6,7 +6,7 @@ import StickyBuyBar from './StickyBuyBar';
 import { addCartItem } from '@/lib/cart';
 import { isFlexiblePrice } from '@/lib/pricing.mjs';
 
-const TIP_CHIPS = [5000, 10000, 25000];
+const TIP_CHIPS = [5000, 10000, 15000];
 const MIN_TIP = 1000;
 const rp = (v) => `Rp${Number(v || 0).toLocaleString('id-ID')}`;
 
