@@ -66,7 +66,7 @@ export default function ProductActions({ product, settings, waUrl }) {
             onChange={(e) => { setTipError(''); setTip(Number(e.target.value.replace(/\D/g, '').slice(0, 8) || 0)); }}
             className="h-full min-w-0 flex-1 bg-transparent text-base font-semibold text-gray-900 outline-none" />
         </span>
-        <p className="mt-1.5 text-xs text-gray-500">Tool ini tetap gratis. Kosongkan saja kalau belum ingin dukung, tidak apa-apa.</p>
+        <p className="mt-1.5 text-xs text-gray-500">Boleh dikosongkan, boleh juga dukung seikhlasnya.</p>
         <div className="mt-2 grid grid-cols-3 gap-2">
           {TIP_CHIPS.map((v) => (
             <button key={v} type="button" aria-pressed={tip === v} onClick={() => { setTipError(''); setTip(tip === v ? 0 : v); }}
@@ -90,7 +90,7 @@ export default function ProductActions({ product, settings, waUrl }) {
         </button>
       )}
     </div>
-    {!soldOut && <p role="status" className="mt-2 text-center text-xs text-slate-500">{cartMessage || (pwyw ? (paying ? 'Terima kasih! Bayar via QRIS, setelah itu langsung bisa dibuka.' : 'Gratis selamanya. Dukunganmu bikin Pak Choy makin semangat berkarya.') : isFree ? 'File disiapkan langsung dari halaman ini.' : canCart ? 'Bisa beli langsung atau simpan dulu ke keranjang.' : 'Pilih nominal saat membeli.')}</p>}
+    {!soldOut && <p role="status" className="mt-2 text-center text-xs text-slate-500">{cartMessage || (pwyw ? (paying ? 'Terima kasih! Bayar via QRIS, setelah itu langsung bisa dibuka.' : 'Dukunganmu bikin Pak Choy makin semangat berkarya.') : isFree ? 'File disiapkan langsung dari halaman ini.' : canCart ? 'Bisa beli langsung atau simpan dulu ke keranjang.' : 'Pilih nominal saat membeli.')}</p>}
     {!pwyw && <StickyBuyBar product={product} onBuy={openOrder} onAddToCart={addToCart} />}
     {open && isFree && <DownloadModal skipTraktir={pwyw} product={product} settings={settings} isOpen onClose={() => setOpen(false)} />}
     {open && !isFree && <BuyModal product={product} waUrl={waUrl} isOpen onClose={() => setOpen(false)} />}
