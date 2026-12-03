@@ -262,6 +262,8 @@ export default async function ProdukDetailPage({ params }) {
               description: product.description,
               file_size: product.file_size,
               purchase_button_label: product.purchase_button_label,
+              pay_what_you_want: product.pay_what_you_want,
+              slug: product.slug,
               is_link: product.is_link,
               file_name: product.file_name,
             }}

@@ -8,8 +8,6 @@ import { isFlexiblePrice } from '@/lib/pricing.mjs';
 
 const TIP_CHIPS = [5000, 10000, 25000];
 const MIN_TIP = 1000;
-// Kolom bayar seikhlasnya ala Lynk, khusus produk ini (Katrol Nilai).
-const PWYW_SLUGS = ['caaz54p6'];
 const rp = (v) => `Rp${Number(v || 0).toLocaleString('id-ID')}`;
 
 export default function ProductActions({ product, settings, waUrl }) {
@@ -40,7 +38,7 @@ export default function ProductActions({ product, settings, waUrl }) {
       setTipBusy(false);
     }
   };
-  const pwyw = isFree && PWYW_SLUGS.includes(product.slug);
+  const pwyw = isFree && !!product.pay_what_you_want;
   const paying = pwyw && tip >= MIN_TIP;
   const openOrder = () => {
     if (soldOut) return;

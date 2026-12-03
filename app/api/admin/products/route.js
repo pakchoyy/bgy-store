@@ -29,6 +29,7 @@ function sanitizeProduct(body) {
     badge: body.badge || null,
     badge_custom: body.badge_custom || null,
     is_featured: !!body.is_featured,
+    pay_what_you_want: body.type !== 'paid' && !!body.pay_what_you_want,
     cover_path: body.cover_path || null,
     preview_path: body.preview_path || null,
     file_path: body.file_path || null,
