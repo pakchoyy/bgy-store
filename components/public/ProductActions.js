@@ -8,6 +8,8 @@ import { isFlexiblePrice } from '@/lib/pricing.mjs';
 
 const TIP_CHIPS = [5000, 10000, 25000];
 const MIN_TIP = 1000;
+// Kolom bayar seikhlasnya ala Lynk, khusus produk ini (Katrol Nilai).
+const PWYW_SLUGS = ['caaz54p6'];
 const rp = (v) => `Rp${Number(v || 0).toLocaleString('id-ID')}`;
 
 export default function ProductActions({ product, settings, waUrl }) {
@@ -38,7 +40,8 @@ export default function ProductActions({ product, settings, waUrl }) {
       setTipBusy(false);
     }
   };
-  const paying = isFree && tip >= MIN_TIP;
+  const pwyw = isFree && PWYW_SLUGS.includes(product.slug);
+  const paying = pwyw && tip >= MIN_TIP;
   const openOrder = () => {
     if (soldOut) return;
     if (paying) payTip();
@@ -50,7 +53,7 @@ export default function ProductActions({ product, settings, waUrl }) {
     setCartMessage('Produk masuk keranjang.');
   };
   return <>
-    {isFree && !soldOut && (
+    {pwyw && !soldOut && (
       <div className="mb-3 rounded-xl border border-gray-200 bg-white p-3">
         <label htmlFor="bayar-seikhlasnya" className="flex items-baseline justify-between gap-2 text-sm font-semibold text-gray-800">
           Bayar seikhlasnya <span className="text-xs font-medium text-gray-500">Saran {rp(5000)}</span>
@@ -75,7 +78,7 @@ export default function ProductActions({ product, settings, waUrl }) {
       </div>
     )}
     <div className={canCart ? 'grid gap-3 sm:grid-cols-[1fr_auto]' : ''}>
-      <button type="button" id="main-buy-button" data-track-click data-product-id={product.id} disabled={soldOut || tipBusy || (isFree && tip > 0 && tip < MIN_TIP)} onClick={openOrder} className={`relative z-10 w-full min-h-12 px-6 py-3 rounded-xl text-sm font-bold text-white shadow-lg transition-transform duration-150 active:scale-[0.96] disabled:bg-gray-400 disabled:shadow-none bg-emerald-700 hover:bg-emerald-800 shadow-emerald-600/25`}>{soldOut ? 'Stok Habis' : tipBusy ? 'Menyiapkan QRIS...' : paying ? `Bayar ${rp(tip)} & Download` : isFree ? 'Download Gratis' : product.purchase_button_label || 'Beli Sekarang'}</button>
+      <button type="button" id="main-buy-button" data-track-click data-product-id={product.id} disabled={soldOut || tipBusy || (pwyw && tip > 0 && tip < MIN_TIP)} onClick={openOrder} className={`relative z-10 w-full min-h-12 px-6 py-3 rounded-xl text-sm font-bold text-white shadow-lg transition-transform duration-150 active:scale-[0.96] disabled:bg-gray-400 disabled:shadow-none bg-emerald-700 hover:bg-emerald-800 shadow-emerald-600/25`}>{soldOut ? 'Stok Habis' : tipBusy ? 'Menyiapkan QRIS...' : paying ? `Bayar ${rp(tip)} & Download` : pwyw ? 'Download' : isFree ? 'Download Gratis' : product.purchase_button_label || 'Beli Sekarang'}</button>
       {canCart && (
           <button type="button" onClick={addToCart} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-brand-dark/20 bg-white px-5 py-3 text-sm font-semibold text-brand-dark shadow-sm transition-[background-color,transform] duration-150 hover:bg-teal-50 active:scale-[0.96]" aria-label={`Tambah ${product.title} ke keranjang`}>
           <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -85,9 +88,9 @@ export default function ProductActions({ product, settings, waUrl }) {
         </button>
       )}
     </div>
-    {!soldOut && <p role="status" className="mt-2 text-center text-xs text-slate-500">{cartMessage || (isFree ? (paying ? 'Bayar via QRIS, setelah itu file langsung bisa diunduh.' : 'Kosongkan nominal untuk download gratis.') : canCart ? 'Bisa beli langsung atau simpan dulu ke keranjang.' : 'Pilih nominal saat membeli.')}</p>}
+    {!soldOut && <p role="status" className="mt-2 text-center text-xs text-slate-500">{cartMessage || (pwyw ? (paying ? 'Bayar via QRIS, setelah itu file langsung bisa diunduh.' : 'Isi nominal untuk dukung Pak Choy, atau kosongkan untuk gratis.') : isFree ? 'File disiapkan langsung dari halaman ini.' : canCart ? 'Bisa beli langsung atau simpan dulu ke keranjang.' : 'Pilih nominal saat membeli.')}</p>}
     <StickyBuyBar product={product} onBuy={openOrder} onAddToCart={addToCart} />
-    {open && isFree && <DownloadModal product={product} settings={settings} isOpen onClose={() => setOpen(false)} />}
+    {open && isFree && <DownloadModal skipTraktir={pwyw} product={product} settings={settings} isOpen onClose={() => setOpen(false)} />}
     {open && !isFree && <BuyModal product={product} waUrl={waUrl} isOpen onClose={() => setOpen(false)} />}
   </>;
 }
