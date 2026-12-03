@@ -57,10 +57,14 @@ async function getProduct(slug) {
 
   const all = shell.products || []
   const bundleItems = bundleIds.map((id) => all.find((p) => p.id === id)).filter(Boolean)
+  // Produk yang sengaja ditampilkan paling atas di "Guru lain juga melihat" (slug halaman -> slug produk promo)
+  const PIN_RELATED = { caaz54p6: ['f7kue0ab'] }
+  const pinned = product ? (PIN_RELATED[product.slug] || []).map((s) => all.find((p) => p.slug === s && p.id !== product.id)).filter(Boolean) : []
   const related = product
-    ? all
+    ? pinned.concat(all
         .filter((p) => p.id !== product.id && !bundleIds.includes(p.id) && p.category_id && p.category_id === product.category_id)
         .concat(all.filter((p) => p.id !== product.id && !bundleIds.includes(p.id) && p.category_id !== product.category_id))
+        .filter((p) => !pinned.includes(p)))
         .slice(0, 4)
     : []
 
