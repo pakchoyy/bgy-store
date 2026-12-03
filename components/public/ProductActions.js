@@ -95,7 +95,7 @@ export default function ProductActions({ product, settings, waUrl }) {
       )}
     </div>
     {!soldOut && <p role="status" className="mt-2 text-center text-xs text-slate-500">{cartMessage || (pwyw ? (paying ? 'Terima kasih! Bayar via QRIS, setelah itu langsung bisa dibuka.' : 'Dukunganmu bikin Pak Choy makin semangat berkarya.') : isFree ? 'File disiapkan langsung dari halaman ini.' : canCart ? 'Bisa beli langsung atau simpan dulu ke keranjang.' : 'Pilih nominal saat membeli.')}</p>}
-    {!pwyw && <StickyBuyBar product={product} onBuy={openOrder} onAddToCart={addToCart} />}
+    <StickyBuyBar product={product} pwyw={pwyw} onAddToCart={addToCart} />
     {open && isFree && <DownloadModal skipTraktir={pwyw} product={product} settings={settings} isOpen onClose={() => setOpen(false)} />}
     {open && !isFree && <BuyModal product={product} waUrl={waUrl} isOpen onClose={() => setOpen(false)} />}
   </>;

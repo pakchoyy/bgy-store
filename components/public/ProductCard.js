@@ -63,7 +63,7 @@ function Thumb({ product, isFree, className, large = false, sizes = '64px' }) {
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M14 3v4a1 1 0 001 1h4M17 21H7a2 2 0 01-2-2V5a2 2 0 012-2h7l5 5v11a2 2 0 01-2 2zM9 13h6M9 17h4" />
       </svg>
       {large && <span className="mt-1 line-clamp-2 px-2 text-center text-xs font-bold leading-snug text-white/95">{product.title}</span>}
-      <span className={`font-bold uppercase tracking-wider text-white/80 ${large ? 'mt-1 text-[11px]' : 'mt-0.5 text-[10px]'}`}>{isFree ? 'Gratis' : 'Premium'}</span>
+      <span className={`font-bold uppercase tracking-wider text-white/80 ${large ? 'mt-1 text-xs' : 'mt-0.5 text-xs'}`}>{isFree ? 'Gratis' : 'Premium'}</span>
     </span>
   )
 }
