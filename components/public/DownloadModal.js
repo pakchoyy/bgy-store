@@ -158,7 +158,7 @@ export default function DownloadModal({ product, isOpen, onClose, settings }) {
       onClick={handleBackdropClick}
     >
       <div
-        className={`bg-white rounded-xl shadow-2xl w-full max-w-md overflow-hidden transition-all duration-300 ${
+        className={`bg-white rounded-xl shadow-2xl w-full max-w-md overflow-hidden transition duration-300 ${
           phase === 1 ? 'animate-fadeIn scale-100' : 'animate-slideUp'
         }`}
         onClick={(e) => e.stopPropagation()}
@@ -195,7 +195,7 @@ export default function DownloadModal({ product, isOpen, onClose, settings }) {
 
                 <button
                   onClick={() => setShowTraktirForm(true)}
-                  className="w-full bg-gradient-to-r from-[#0ea5a0] via-[#0d7a8a] to-[#2d6a7f] text-white font-bold px-6 py-3 rounded-xl hover:shadow-md active:scale-[0.98] transition-all duration-200 mb-3"
+                  className="w-full bg-gradient-to-r from-[#0ea5a0] via-[#0d7a8a] to-[#2d6a7f] text-white font-bold px-6 py-3 rounded-xl hover:shadow-md active:scale-[0.98] transition duration-200 mb-3"
                 >
                   ☕ Traktir Kopi
                 </button>
@@ -358,7 +358,7 @@ export default function DownloadModal({ product, isOpen, onClose, settings }) {
               <div className="mb-4">
                 <div className="w-full bg-gray-200 rounded-full h-2.5 mb-2">
                   <div
-                    className="bg-gradient-to-r from-[#0ea5a0] to-[#2d6a7f] h-2.5 rounded-full transition-all duration-1000 ease-linear"
+                    className="bg-gradient-to-r from-[#0ea5a0] to-[#2d6a7f] h-2.5 rounded-full transition-[width] duration-1000 ease-linear"
                     style={{ width: `${((5 - countdown) / 5) * 100}%` }}
                   />
                 </div>

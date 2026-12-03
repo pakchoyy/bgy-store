@@ -65,7 +65,7 @@ export default function StickyBuyBar({ product, onAddToCart }) {
           <button
             onClick={() => btnRef.current?.click()}
             disabled={isSoldOut}
-            className={`min-h-12 rounded-xl px-5 py-2.5 text-sm font-bold text-white transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 ${
+            className={`min-h-12 rounded-xl px-5 py-2.5 text-sm font-bold text-white transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 ${
               isSoldOut
                 ? 'bg-gray-300 cursor-not-allowed'
                 : 'bg-emerald-700 hover:bg-emerald-800 shadow-md shadow-emerald-600/25 active:scale-[0.96]'

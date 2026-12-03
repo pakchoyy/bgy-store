@@ -303,7 +303,7 @@ export default function ProductForm({ initialData, categories = [], productOptio
             type="text"
             value={form.title}
             onChange={e => updateField('title', e.target.value)}
-            className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm bg-[var(--input-bg)] focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+            className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm bg-[var(--input-bg)] focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition"
             placeholder="Masukkan judul produk"
             required
           />
@@ -406,7 +406,7 @@ export default function ProductForm({ initialData, categories = [], productOptio
             <select
               value={form.category_id}
               onChange={e => updateField('category_id', e.target.value)}
-              className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm bg-[var(--input-bg)] focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+              className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm bg-[var(--input-bg)] focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition"
             >
               <option value="">Pilih kategori</option>
               {categories.map(cat => (
@@ -451,7 +451,7 @@ export default function ProductForm({ initialData, categories = [], productOptio
                 key={value || 'none'}
                 type="button"
                 onClick={() => updateField('semester', value)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${form.semester === value ? 'bg-emerald-700 text-white border-emerald-700 shadow-sm' : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300'}`}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${form.semester === value ? 'bg-emerald-700 text-white border-emerald-700 shadow-sm' : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300'}`}
               >
                 {label}
               </button>
@@ -468,7 +468,7 @@ export default function ProductForm({ initialData, categories = [], productOptio
                 key={opt.value}
                 type="button"
                 onClick={() => toggleBadge(opt.value)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${
                   form.badges.includes(opt.value)
                     ? 'bg-emerald-700 text-white border-emerald-700 shadow-sm'
                     : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300'
@@ -483,7 +483,7 @@ export default function ProductForm({ initialData, categories = [], productOptio
               type="text"
               value={form.badge_custom}
               onChange={e => updateField('badge_custom', e.target.value)}
-              className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm bg-[var(--input-bg)] focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+              className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm bg-[var(--input-bg)] focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition"
               placeholder="Custom badge (opsional)"
             />
           </div>
@@ -512,7 +512,7 @@ export default function ProductForm({ initialData, categories = [], productOptio
                 type="number"
                 value={form.sale_price}
                 onChange={e => updateField('sale_price', parseInt(e.target.value) || 0)}
-                className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm bg-[var(--input-bg)] focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+                className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm bg-[var(--input-bg)] focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition"
                 min="0"
               />
               <p className={`mt-1 text-xs ${Number(form.sale_price) > 0 && Number(form.sale_price) < 1000 ? 'font-semibold text-red-600' : 'text-gray-500'}`}>
@@ -525,7 +525,7 @@ export default function ProductForm({ initialData, categories = [], productOptio
                 type="number"
                 value={form.original_price}
                 onChange={e => updateField('original_price', e.target.value ? parseInt(e.target.value) : '')}
-                className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm bg-[var(--input-bg)] focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+                className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm bg-[var(--input-bg)] focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition"
                 min="0"
                 placeholder="Contoh: 50000"
               />
@@ -729,7 +729,7 @@ export default function ProductForm({ initialData, categories = [], productOptio
               type="number"
               value={form.stock_qty}
               onChange={e => updateField('stock_qty', parseInt(e.target.value) || 0)}
-              className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm bg-[var(--input-bg)] focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+              className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm bg-[var(--input-bg)] focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition"
               min="0"
             />
             {initialData?.stock_type === 'limited' && (
@@ -744,7 +744,7 @@ export default function ProductForm({ initialData, categories = [], productOptio
             min="0"
             value={form.sold_manual ?? 0}
             onChange={e => updateField('sold_manual', Math.max(0, parseInt(e.target.value) || 0))}
-            className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm bg-[var(--input-bg)] focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+            className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm bg-[var(--input-bg)] focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition"
           />
           <p className="text-xs text-gray-400 mt-1">Dijumlahkan dengan pesanan lunas di toko, tampil di kartu sebagai &quot;N× terjual&quot;. Isi bila ada penjualan di luar toko ini. Butuh SQL 022.</p>
         </div>
@@ -758,7 +758,7 @@ export default function ProductForm({ initialData, categories = [], productOptio
             type="text"
             value={form.meta_title}
             onChange={e => updateField('meta_title', e.target.value)}
-            className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm bg-[var(--input-bg)] focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+            className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm bg-[var(--input-bg)] focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition"
             placeholder="{title} — Kreacy"
           />
         </div>
@@ -768,7 +768,7 @@ export default function ProductForm({ initialData, categories = [], productOptio
             value={form.meta_description}
             onChange={e => updateField('meta_description', e.target.value)}
             rows={2}
-            className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm bg-[var(--input-bg)] focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+            className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm bg-[var(--input-bg)] focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition"
             placeholder="Deskripsi singkat untuk SEO..."
           />
         </div>

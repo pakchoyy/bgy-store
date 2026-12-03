@@ -156,7 +156,7 @@ export default function LynkShell({
       {cartOpen && (
         <div className="fixed inset-0 z-50 md:absolute md:inset-auto md:right-[calc(50%-14rem)] md:top-14 md:w-[min(22rem,calc(100vw-2rem))]">
           <button type="button" aria-label="Tutup keranjang" onClick={() => setCartOpen(false)} className="absolute inset-0 bg-slate-950/55 md:hidden" />
-          <section className="absolute inset-x-0 bottom-0 max-h-[78vh] overflow-hidden rounded-t-[2rem] bg-white text-slate-900 shadow-2xl ring-1 ring-black/5 md:static md:max-h-none md:rounded-2xl">
+          <section className="absolute inset-x-0 bottom-0 max-h-[78dvh] overflow-hidden rounded-t-[2rem] bg-white text-slate-900 shadow-2xl ring-1 ring-black/5 md:static md:max-h-none md:rounded-2xl">
             <div className="mx-auto mt-3 h-1.5 w-20 rounded-full bg-slate-200 md:hidden" />
             <div className="flex items-center gap-3 border-b border-slate-100 px-5 py-4">
               <svg aria-hidden="true" className="h-8 w-8 text-slate-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">

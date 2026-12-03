@@ -37,7 +37,7 @@ export default function ContentBlockCard({ block }) {
         href={href}
         target="_blank"
         rel="noopener noreferrer"
-        className="flex items-center gap-3 rounded-2xl bg-white p-2.5 shadow-sm transition-all hover:shadow-md active:scale-[0.98]"
+        className="flex items-center gap-3 rounded-2xl bg-white p-2.5 shadow-sm transition hover:shadow-md active:scale-[0.98]"
       >
         <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-[#0d7a8a]">
           ↗

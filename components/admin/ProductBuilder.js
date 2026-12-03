@@ -579,7 +579,7 @@ export default function ProductBuilder({ products: initialProducts, categories =
                           setOverId(null)
                         }}
                         onClick={() => setSelectedId(p.id)}
-                        className={`relative flex cursor-pointer items-center gap-3 rounded-2xl bg-white py-1 pl-1 pr-1 ring-1 ring-slate-100 shadow-[0_1px_3px_rgba(15,23,42,0.05)] transition-all ${
+                        className={`relative flex cursor-pointer items-center gap-3 rounded-2xl bg-white py-1 pl-1 pr-1 ring-1 ring-slate-100 shadow-[0_1px_3px_rgba(15,23,42,0.05)] transition ${
                           active ? 'ring-2 ring-emerald-400/60' : 'hover:bg-slate-50'
                         } ${isOver ? 'ring-2 ring-inset ring-emerald-500/40' : ''} ${
                           dragId === p.id ? 'opacity-40' : ''

@@ -163,7 +163,7 @@ export default async function AdminNavigation({ searchParams }) {
                     <label className="relative inline-flex items-center cursor-pointer">
                       <input type="hidden" name="is_visible" value="false" />
                       <input type="checkbox" name="is_visible" value="true" defaultChecked={item.is_visible} className="sr-only peer" />
-                      <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500" />
+                      <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-transform peer-checked:bg-emerald-500" />
                       <span className="ml-3 text-sm text-gray-600">Tampilkan</span>
                     </label>
                   </div>

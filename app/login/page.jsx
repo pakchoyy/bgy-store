@@ -72,7 +72,7 @@ export default function LoginPage() {
                 placeholder="email@admin.com"
                 required
                 autoComplete="email"
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-sm focus:outline-none focus:ring-2 focus:ring-[#0ea5a0] focus:border-transparent focus:bg-white transition-all"
+                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-sm focus:outline-none focus:ring-2 focus:ring-[#0ea5a0] focus:border-transparent focus:bg-white transition"
               />
             </div>
 
@@ -86,7 +86,7 @@ export default function LoginPage() {
                 placeholder="Masukkan password"
                 required
                 autoComplete="current-password"
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-sm focus:outline-none focus:ring-2 focus:ring-[#0ea5a0] focus:border-transparent focus:bg-white transition-all"
+                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-sm focus:outline-none focus:ring-2 focus:ring-[#0ea5a0] focus:border-transparent focus:bg-white transition"
               />
             </div>
 
@@ -103,7 +103,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-gradient-to-r from-[#0ea5a0] to-[#0d7a8a] text-white font-bold py-2.5 rounded-xl hover:shadow-lg hover:opacity-90 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
+              className="w-full bg-gradient-to-r from-[#0ea5a0] to-[#0d7a8a] text-white font-bold py-2.5 rounded-xl hover:shadow-lg hover:opacity-90 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed transition duration-200"
             >
               {loading ? (
                 <span className="flex items-center justify-center gap-2">
