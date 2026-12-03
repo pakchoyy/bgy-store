@@ -56,15 +56,17 @@ export default function ProductActions({ product, settings, waUrl }) {
     {pwyw && !soldOut && (
       <div className="mb-3 rounded-xl border border-gray-200 bg-white p-3">
         <label htmlFor="bayar-seikhlasnya" className="flex items-baseline justify-between gap-2 text-sm font-semibold text-gray-800">
-          Bayar seikhlasnya <span className="text-xs font-medium text-gray-500">Saran {rp(5000)}</span>
+          <span>Bayar seikhlasnya <span className="ml-1 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">Opsional</span></span>
+          <span className="text-xs font-medium text-gray-500">Saran {rp(5000)}</span>
         </label>
         <span className="mt-2 flex h-11 items-center rounded-lg border border-gray-300 bg-white px-3 focus-within:border-emerald-600 focus-within:ring-2 focus-within:ring-emerald-100">
           <span className="mr-1.5 text-sm font-semibold text-gray-500">Rp</span>
-          <input id="bayar-seikhlasnya" type="text" inputMode="numeric" autoComplete="off" placeholder="0"
+          <input id="bayar-seikhlasnya" type="text" inputMode="numeric" autoComplete="off" placeholder="Ketik nominal sendiri"
             value={tip ? tip.toLocaleString('id-ID') : ''}
             onChange={(e) => { setTipError(''); setTip(Number(e.target.value.replace(/\D/g, '').slice(0, 8) || 0)); }}
             className="h-full min-w-0 flex-1 bg-transparent text-base font-semibold text-gray-900 outline-none" />
         </span>
+        <p className="mt-1.5 text-xs text-gray-500">Tool ini tetap gratis. Kosongkan saja kalau belum ingin dukung, tidak apa-apa.</p>
         <div className="mt-2 grid grid-cols-3 gap-2">
           {TIP_CHIPS.map((v) => (
             <button key={v} type="button" aria-pressed={tip === v} onClick={() => { setTipError(''); setTip(tip === v ? 0 : v); }}
@@ -88,7 +90,7 @@ export default function ProductActions({ product, settings, waUrl }) {
         </button>
       )}
     </div>
-    {!soldOut && <p role="status" className="mt-2 text-center text-xs text-slate-500">{cartMessage || (pwyw ? (paying ? 'Bayar via QRIS, setelah itu file langsung bisa diunduh.' : 'Isi nominal untuk dukung Pak Choy, atau kosongkan untuk gratis.') : isFree ? 'File disiapkan langsung dari halaman ini.' : canCart ? 'Bisa beli langsung atau simpan dulu ke keranjang.' : 'Pilih nominal saat membeli.')}</p>}
+    {!soldOut && <p role="status" className="mt-2 text-center text-xs text-slate-500">{cartMessage || (pwyw ? (paying ? 'Terima kasih! Bayar via QRIS, setelah itu langsung bisa dibuka.' : 'Gratis selamanya. Dukunganmu bikin Pak Choy makin semangat berkarya.') : isFree ? 'File disiapkan langsung dari halaman ini.' : canCart ? 'Bisa beli langsung atau simpan dulu ke keranjang.' : 'Pilih nominal saat membeli.')}</p>}
     <StickyBuyBar product={product} onBuy={openOrder} onAddToCart={addToCart} />
     {open && isFree && <DownloadModal skipTraktir={pwyw} product={product} settings={settings} isOpen onClose={() => setOpen(false)} />}
     {open && !isFree && <BuyModal product={product} waUrl={waUrl} isOpen onClose={() => setOpen(false)} />}
