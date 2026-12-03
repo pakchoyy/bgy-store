@@ -262,6 +262,8 @@ export default async function ProdukDetailPage({ params }) {
               description: product.description,
               file_size: product.file_size,
               purchase_button_label: product.purchase_button_label,
+              pay_what_you_want: product.pay_what_you_want,
+              slug: product.slug,
               is_link: product.is_link,
               file_name: product.file_name,
             }}
@@ -273,7 +275,7 @@ export default async function ProdukDetailPage({ params }) {
 
       {related.length > 0 && (
         <section aria-labelledby="related-title" className="-mt-16 mb-20">
-          <h2 id="related-title" className="mb-2 inline-block rounded-full bg-[#123b35] px-3 py-1 text-[11px] font-bold text-white">
+          <h2 id="related-title" className="mb-2 inline-block rounded-full bg-[#123b35] px-3 py-1 text-xs font-bold text-white">
             Guru lain juga melihat
           </h2>
           <ProductStack products={related} />

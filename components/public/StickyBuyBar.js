@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { isFlexiblePrice, lowestPrice } from '@/lib/pricing.mjs';
 
-export default function StickyBuyBar({ product, onAddToCart }) {
+export default function StickyBuyBar({ product, onAddToCart, pwyw = false }) {
   const [visible, setVisible] = useState(false);
   const btnRef = useRef(null);
 
@@ -43,6 +43,8 @@ export default function StickyBuyBar({ product, onAddToCart }) {
             </div>
           ) : flexible ? (
             <span className="font-numeric text-base font-semibold text-emerald-700">Mulai {fmt(lowestPrice(product))}</span>
+          ) : pwyw ? (
+            <span className="text-sm font-semibold text-[#0d7a8a]">Bayar seikhlasnya</span>
           ) : isFree || !Number(product.sale_price) ? (
             <span className="text-base font-semibold text-[#0ea5a0]">Gratis</span>
           ) : (
@@ -63,15 +65,20 @@ export default function StickyBuyBar({ product, onAddToCart }) {
             </button>
           )}
           <button
-            onClick={() => btnRef.current?.click()}
+            onClick={() => {
+              // Bayar seikhlasnya: bawa ke kolom nominal dulu, jangan langsung download.
+              const input = pwyw && document.getElementById('bayar-seikhlasnya');
+              if (input) { input.scrollIntoView({ behavior: 'smooth', block: 'center' }); input.focus({ preventScroll: true }); }
+              else btnRef.current?.click();
+            }}
             disabled={isSoldOut}
-            className={`min-h-12 rounded-xl px-5 py-2.5 text-sm font-bold text-white transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 ${
+            className={`min-h-12 rounded-xl px-5 py-2.5 text-sm font-bold text-white transition-[background-color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 ${
               isSoldOut
                 ? 'bg-gray-300 cursor-not-allowed'
                 : 'bg-emerald-700 hover:bg-emerald-800 shadow-md shadow-emerald-600/25 active:scale-[0.96]'
             }`}
           >
-            {isSoldOut ? 'Stok Habis' : isFree ? 'Download Gratis' : product.purchase_button_label || 'Beli Sekarang'}
+            {isSoldOut ? 'Stok Habis' : pwyw ? 'Download' : isFree ? 'Download Gratis' : product.purchase_button_label || 'Beli Sekarang'}
           </button>
         </div>
       </div>

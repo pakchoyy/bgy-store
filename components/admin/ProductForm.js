@@ -193,6 +193,7 @@ export default function ProductForm({ initialData, categories = [], productOptio
       badge: form.badges.includes('custom') ? 'custom' : form.badges[0] || null,
       badge_custom: form.badge_custom || null,
       is_featured: form.is_featured,
+      pay_what_you_want: form.type === 'free' && !!form.pay_what_you_want,
       cover_path: form.cover_path || null,
       preview_path: form.preview_images?.length ? JSON.stringify(form.preview_images) : null,
       bundle_product_ids: form.type === 'paid' ? form.bundle_product_ids || [] : [],
@@ -440,6 +441,12 @@ export default function ProductForm({ initialData, categories = [], productOptio
                 <span className="text-sm font-medium text-gray-700">Paid</span>
               </label>
             </div>
+            {form.type === 'free' && (
+              <label className="mt-3 flex cursor-pointer items-start gap-2 rounded-lg border border-gray-200 p-3">
+                <input type="checkbox" checked={!!form.pay_what_you_want} onChange={e => updateField('pay_what_you_want', e.target.checked)} className="mt-0.5 h-4 w-4 text-emerald-500 focus:ring-emerald-500" />
+                <span className="text-sm text-gray-700"><span className="font-medium">Bayar seikhlasnya</span><span className="block text-xs text-gray-500">Tampilkan kolom nominal opsional (saran Rp5.000) sebelum tombol Download. Kosong = tetap gratis.</span></span>
+              </label>
+            )}
           </div>
         </div>
 

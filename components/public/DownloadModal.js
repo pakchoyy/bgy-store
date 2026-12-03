@@ -7,8 +7,8 @@ const TIP_PRESETS = [5000, 10000, 20000, 50000];
 const MIN_TIP = 1000;
 const formatTip = (value) => `Rp${Number(value || 0).toLocaleString('id-ID')}`;
 
-export default function DownloadModal({ product, isOpen, onClose, settings }) {
-  const [phase, setPhase] = useState(1);
+export default function DownloadModal({ product, isOpen, onClose, settings, skipTraktir = false }) {
+  const [phase, setPhase] = useState(skipTraktir ? 2 : 1);
   const [countdown, setCountdown] = useState(5);
   const [downloading, setDownloading] = useState(false);
   const [showTraktirForm, setShowTraktirForm] = useState(false);
@@ -35,7 +35,7 @@ export default function DownloadModal({ product, isOpen, onClose, settings }) {
 
   useEffect(() => {
     if (isOpen) {
-      setPhase(1);
+      setPhase(skipTraktir ? 2 : 1);
       setCountdown(5);
       setDownloading(false);
       setShowTraktirForm(false);
@@ -52,7 +52,7 @@ export default function DownloadModal({ product, isOpen, onClose, settings }) {
       setEmailState('idle');
       setEmailError('');
     }
-  }, [isOpen]);
+  }, [isOpen, skipTraktir]);
 
   useEffect(() => {
     const onPageShow = (event) => {
