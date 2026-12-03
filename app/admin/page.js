@@ -78,11 +78,13 @@ export default async function AdminDashboard() {
   const totalClicks = chartDays.reduce((sum, day) => sum + day.clicks, 0)
   const maxChartValue = Math.max(1, ...chartDays.map(day => Math.max(day.views, day.clicks)))
 
+  const todayKey = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10)
   const summaryCards = [
     {
       title: 'Total Produk Aktif',
       value: activeProducts.length,
       icon: 'package',
+      href: '/admin/produk',
       color: 'from-emerald-500 to-emerald-700',
       bg: 'bg-emerald-500/5',
     },
@@ -90,6 +92,7 @@ export default async function AdminDashboard() {
       title: 'Total Download',
       value: totalDownloads.toLocaleString(),
       icon: 'download',
+      href: '/admin/analytics',
       color: 'from-[#8b5cf6] to-[#7c3aed]',
       bg: 'bg-[#8b5cf6]/5',
     },
@@ -97,6 +100,7 @@ export default async function AdminDashboard() {
       title: 'Pemasukan Bulan Ini',
       value: formatRupiah(monthlyRevenue),
       icon: 'currency',
+      href: '/admin/pesanan?status=paid',
       color: 'from-[#10b981] to-[#059669]',
       bg: 'bg-[#10b981]/5',
     },
@@ -104,6 +108,7 @@ export default async function AdminDashboard() {
       title: 'Pesanan Hari Ini',
       value: dailyOrders,
       icon: 'shopping-cart',
+      href: `/admin/pesanan?from=${todayKey}&to=${todayKey}`,
       color: 'from-[#f59e0b] to-[#d97706]',
       bg: 'bg-[#f59e0b]/5',
     },
@@ -150,7 +155,7 @@ export default async function AdminDashboard() {
             <div>
               <p className="text-sm font-semibold text-white/90">Earnings</p>
               <p className="mt-3 text-2xl font-extrabold">{formatRupiah(monthlyRevenue)}</p>
-              <p className="mt-1 text-sm text-white/80">Payout Setting Page</p>
+              <p className="mt-1 text-sm text-white/80">Pemasukan bulan ini</p>
             </div>
             <Link href="/admin/pesanan" className="ml-auto flex h-10 w-10 items-center justify-center rounded-xl bg-white/18 text-xl font-bold text-white shadow-sm" aria-label="Lihat pesanan">↗</Link>
           </div>
@@ -169,7 +174,7 @@ export default async function AdminDashboard() {
               <span><i className="mr-1 inline-block h-2.5 w-2.5 rounded-full bg-emerald-400" />Clicks <b className="ml-1 text-base text-slate-700">{totalClicks}</b></span>
             </div>
           </div>
-          <span className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-400">14 hari</span>
+          <Link href="/admin/analytics" className="flex min-h-10 items-center rounded-lg bg-slate-50 px-3 text-xs font-semibold text-emerald-700">14 hari · Detail</Link>
         </div>
         <div className="mt-5 flex h-40 items-end gap-1 px-1">
           {chartDays.map((day) => (
@@ -187,7 +192,7 @@ export default async function AdminDashboard() {
       {/* Summary Cards */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {summaryCards.map(card => (
-          <div key={card.title} className="flex items-center gap-3 rounded-xl bg-white p-3 shadow-sm ring-1 ring-slate-100">
+          <Link key={card.title} href={card.href} className="flex items-center gap-3 rounded-xl bg-white p-3 shadow-sm ring-1 ring-slate-100 transition-[transform,box-shadow] hover:shadow-md active:scale-[0.97]">
               <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-r ${card.color} text-white shadow-sm`}>
                 <Icon name={card.icon} />
               </div>
@@ -195,7 +200,7 @@ export default async function AdminDashboard() {
                 <p className="truncate text-xs font-semibold text-gray-500">{card.title}</p>
                 <p className="text-base font-bold text-gray-900">{card.value}</p>
               </div>
-          </div>
+          </Link>
         ))}
       </div>
 
@@ -203,10 +208,10 @@ export default async function AdminDashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Pesanan Terbaru */}
         <div className="bg-white/90 rounded-2xl shadow-card p-5 ring-1 ring-white/70">
-          <h3 className="text-sm font-bold text-gray-900 mb-4">Pesanan Terbaru</h3>
+          <div className="mb-4 flex items-center justify-between"><h3 className="text-sm font-bold text-gray-900">Pesanan Terbaru</h3><Link href="/admin/pesanan" className="flex min-h-10 items-center text-xs font-semibold text-emerald-700">Lihat semua</Link></div>
           <div className="space-y-3">
             {orders.slice(0, 5).map((order, i) => (
-              <div key={order.id || i} className="flex items-center justify-between py-2 border-b border-gray-50 last:border-0">
+              <Link key={order.id || i} href={`/admin/pesanan?selected=${order.id}`} className="flex items-center justify-between py-2 border-b border-gray-50 last:border-0 rounded-lg active:bg-slate-50">
                 <div className="flex items-center gap-3">
                   <div className="w-8 h-8 rounded-full bg-emerald-500/10 flex items-center justify-center">
                     <svg className="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -219,7 +224,7 @@ export default async function AdminDashboard() {
                   </div>
                 </div>
                 <span className="text-xs text-gray-500">{order.status || 'pending'}</span>
-              </div>
+              </Link>
             ))}
             {orders.length === 0 && (
               <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-400">Belum ada pesanan.</p>
@@ -229,10 +234,10 @@ export default async function AdminDashboard() {
 
         {/* Produk dengan Download Terbanyak */}
         <div className="bg-white/90 rounded-2xl shadow-card p-5 ring-1 ring-white/70">
-          <h3 className="text-sm font-bold text-gray-900 mb-4">Produk Paling Banyak Diunduh</h3>
+          <div className="mb-4 flex items-center justify-between"><h3 className="text-sm font-bold text-gray-900">Produk Paling Banyak Diunduh</h3><Link href="/admin/produk" className="flex min-h-10 items-center text-xs font-semibold text-emerald-700">Semua produk</Link></div>
           <div className="space-y-3">
             {topDownloads.map((product, index) => (
-              <div key={product.id} className="flex items-center justify-between py-2 border-b border-gray-50 last:border-0">
+              <Link key={product.id} href={`/admin/produk/${product.id}/edit`} className="flex items-center justify-between py-2 border-b border-gray-50 last:border-0 rounded-lg active:bg-slate-50">
                 <div className="flex items-center gap-3">
                   <span className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center text-xs font-bold text-gray-500">
                     {index + 1}
@@ -246,7 +251,7 @@ export default async function AdminDashboard() {
                   <p className="text-sm font-semibold text-emerald-500">{product.download_count}</p>
                   <p className="text-xs text-gray-400">download</p>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         </div>
