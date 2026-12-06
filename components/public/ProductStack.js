@@ -1,5 +1,6 @@
 import ProductCard from '@/components/public/ProductCard'
 import ContentBlockCard from '@/components/public/ContentBlockCard'
+import PromoCard from '@/components/public/PromoCard'
 import { getCardLayout } from '@/lib/utils'
 import { ScrollReveal } from '@/components/ui/scroll-reveal'
 import ShowMore from '@/components/public/ShowMore'
@@ -74,7 +75,7 @@ export default function ProductStack({ products = [], contentBlocks = [], emptyT
     }
     const node = (
       <Wrap key={`product-${item.id}`} className={getCardLayout(item.card_layout).grid} delay={Math.min(index, 8) * 45}>
-        <ProductCard product={item} />
+        {item._promo ? <PromoCard promo={item} /> : <ProductCard product={item} />}
       </Wrap>
     )
     if (limit && shown >= limit) hidden.push(node)

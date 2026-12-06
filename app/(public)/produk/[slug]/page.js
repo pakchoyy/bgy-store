@@ -1,3 +1,4 @@
+import { parsePromo, withPromo } from '@/lib/related-promo'
 import { sanitizeHtml } from '@/lib/sanitize-html'
 import EventCountdown from '@/components/public/EventCountdown'
 import { isFlexiblePrice, lowestPrice } from '@/lib/pricing.mjs'
@@ -23,7 +24,7 @@ async function getProduct(slug) {
   if (!hasSupabase()) {
     const product = demoProducts.find((p) => p.slug === slug && p.is_active)
     const related = demoProducts.filter((p) => p.is_active && p.id !== product?.id).slice(0, 4)
-    return { ...demoShellData(), product: product || null, faqs: [], bundleItems: [], related, promo: {} }
+    return { ...demoShellData(), product: product || null, faqs: [], bundleItems: [], related: withPromo(related, parsePromo(null)), promo: {} }
   }
 
   const shell = await fetchStoreShell()
@@ -51,7 +52,7 @@ async function getProduct(slug) {
     if (fileError) ({ data: fileInfo } = await trusted.from('products').select('file_url, file_name').eq('id', product.id).maybeSingle())
     delivery = { is_link: !!fileInfo?.file_url, file_name: fileInfo?.file_url ? null : fileInfo?.file_name || null }
     bundleIds = Array.isArray(fileInfo?.bundle_product_ids) ? fileInfo.bundle_product_ids : []
-    const { data: promoRows } = await supabase.from('settings').select('key,value').like('key', 'promo_after_download_%')
+    const { data: promoRows } = await supabase.from('settings').select('key,value').or('key.like.promo_after_download_%,key.eq.related_promo')
     promo = Object.fromEntries((promoRows || []).map((row) => [row.key, row.value]))
   }
 
@@ -76,7 +77,7 @@ async function getProduct(slug) {
     if (ratings?.length) rating = { count: ratings.length, average: Math.round((ratings.reduce((sum, r) => sum + Number(r.rating || 0), 0) / ratings.length) * 10) / 10 }
   }
 
-  return { ...shell, product: product ? { ...product, ...delivery } : null, faqs, bundleItems, related, promo, rating }
+  return { ...shell, product: product ? { ...product, ...delivery } : null, faqs, bundleItems, related: withPromo(related, parsePromo(promo.related_promo)), promo, rating }
 }
 
 export async function generateMetadata({ params }) {

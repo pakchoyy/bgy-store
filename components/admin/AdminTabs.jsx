@@ -26,6 +26,7 @@ export default function AdminTabs({ tabs, active }) {
 export const APPEARANCE_TABS = [
   { id: 'appearance', label: 'Appearance', href: '/admin/homepage' },
   { id: 'theme', label: 'Tema Warna', href: '/admin/theme' },
+  { id: 'promo', label: 'Promo Produk', href: '/admin/promo-produk' },
 ];
 
 export const ACTIVITY_TABS = [
