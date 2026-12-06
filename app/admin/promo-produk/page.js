@@ -16,6 +16,7 @@ async function simpan(formData) {
     const f = (k, max) => String(formData.get(`${s.id}_${k}`) || '').trim().slice(0, max)
     val[s.id] = {
       aktif: formData.getAll(`${s.id}_aktif`).pop() === 'true',
+      posisi: Math.min(99, Math.max(0, parseInt(formData.get(`${s.id}_posisi`), 10) || 0)),
       judul: f('judul', 80), sub: f('sub', 120), url: f('url', 500), gambar: f('gambar', 500), tombol: f('tombol', 16),
     }
   }
@@ -36,7 +37,7 @@ export default async function PromoProduk({ searchParams }) {
       <div className="max-w-2xl space-y-4">
         <div>
           <h1 className="text-xl font-bold text-slate-900">Kartu promo di halaman produk</h1>
-          <p className="mt-1 text-sm text-slate-500">Tampil di bagian &quot;Guru lain juga melihat&quot; di semua halaman produk. Kartu ajakan muncul di atas produk kompak, kartu iklan di akhir (mengisi tempat kosong di sebelah kartu persegi). Kartu hanya tampil kalau dicentang aktif dan link diawali https://.</p>
+          <p className="mt-1 text-sm text-slate-500">Tampil di bagian &quot;Guru lain juga melihat&quot; di semua halaman produk. Atur letaknya lewat kolom Posisi: angka = jumlah produk sebelum kartu (0 = paling atas, 99 = paling bawah). Kartu persegi tampil berdampingan dengan kartu persegi di sebelahnya. Kartu hanya tampil kalau dicentang aktif dan link diawali https://.</p>
         </div>
         <form action={simpan} className="space-y-4">
           {PROMO_SLOTS.map((s) => {
@@ -51,6 +52,7 @@ export default async function PromoProduk({ searchParams }) {
                 </label>
                 <div className="mt-2 grid gap-3 sm:grid-cols-2">
                   <label className="text-sm font-medium text-slate-700">Judul<input name={`${s.id}_judul`} defaultValue={v.judul} maxLength={80} className={inp} /></label>
+                  <label className="text-sm font-medium text-slate-700">Posisi (setelah produk ke-…)<input name={`${s.id}_posisi`} type="number" min={0} max={99} defaultValue={v.posisi} className={inp} /></label>
                   <label className="text-sm font-medium text-slate-700">Tulisan tombol<input name={`${s.id}_tombol`} defaultValue={v.tombol} maxLength={16} placeholder="Gabung" className={inp} /></label>
                   <label className="text-sm font-medium text-slate-700 sm:col-span-2">Keterangan singkat<input name={`${s.id}_sub`} defaultValue={v.sub} maxLength={120} className={inp} /></label>
                   <label className="text-sm font-medium text-slate-700 sm:col-span-2">Link (https://…)<input name={`${s.id}_url`} defaultValue={v.url} type="url" placeholder="https://" className={inp} /></label>
