@@ -25,10 +25,12 @@ export default function PromoCard({ promo }) {
   const img = safeUrl(promo.gambar)
   const base = 'group block w-full bg-white text-left shadow-sm transition-[transform,box-shadow] duration-150 hover:shadow-md active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0ea5a0] focus-visible:ring-offset-2'
   const tombol = promo.tombol || 'Buka'
+  const internal = /^https:\/\/(www\.)?kreacy\.my\.id\//i.test(href) || href.startsWith('/')
+  const ext = internal ? {} : { target: '_blank', rel: 'noopener noreferrer' }
 
   if (promo.card_layout === 'compact') {
     return (
-      <a href={href} target="_blank" rel="noopener noreferrer" data-track-click data-promo={promo.id} className={`${base} rounded-xl p-2`}>
+      <a href={href} {...ext} data-track-click data-promo={promo.id} className={`${base} rounded-xl p-2`}>
         <span className="flex items-center gap-2.5">
           {img ? (
             <img src={img} alt="" loading="lazy" className="h-11 w-11 shrink-0 rounded-lg object-cover" />
@@ -46,7 +48,7 @@ export default function PromoCard({ promo }) {
   }
 
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" data-track-click data-promo={promo.id} className={`${base} h-full overflow-hidden rounded-2xl`}>
+    <a href={href} {...ext} data-track-click data-promo={promo.id} className={`${base} h-full overflow-hidden rounded-2xl`}>
       <span className="flex h-full flex-col">
         <span className="relative block aspect-square overflow-hidden">
           {img ? (

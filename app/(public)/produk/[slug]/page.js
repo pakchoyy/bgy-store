@@ -77,7 +77,7 @@ async function getProduct(slug) {
     if (ratings?.length) rating = { count: ratings.length, average: Math.round((ratings.reduce((sum, r) => sum + Number(r.rating || 0), 0) / ratings.length) * 10) / 10 }
   }
 
-  return { ...shell, product: product ? { ...product, ...delivery } : null, faqs, bundleItems, related: withPromo(related, parsePromo(promo.related_promo)), promo, rating }
+  return { ...shell, product: product ? { ...product, ...delivery } : null, faqs, bundleItems, related: withPromo(related, parsePromo(promo.related_promo), product?.slug), promo, rating }
 }
 
 export async function generateMetadata({ params }) {
