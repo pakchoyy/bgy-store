@@ -1,3 +1,4 @@
+import { cache } from 'react'
 import { parsePromo, withPromo } from '@/lib/related-promo'
 import { sanitizeHtml } from '@/lib/sanitize-html'
 import EventCountdown from '@/components/public/EventCountdown'
@@ -20,7 +21,28 @@ import ProductStack from '@/components/public/ProductStack'
 import FlashCountdown from '@/components/public/FlashCountdown'
 import { SITE_URL } from '@/lib/site'
 
-async function getProduct(slug) {
+// Halaman produk sama untuk semua pengunjung: data di-cache 30 detik (tanpa cookie) supaya tidak menembak
+// Supabase & memakai CPU di setiap kunjungan. Perubahan dari admin/MCP tetap muncul lewat tag 'store'.
+export const revalidate = 30
+export const dynamic = 'force-static'
+
+async function anonClient() {
+  const { createClient } = await import('@supabase/supabase-js')
+  return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false } })
+}
+
+async function readerClient() {
+  const { createServiceClient, hasServiceRole } = await import('@/lib/supabase-server')
+  return hasServiceRole() ? createServiceClient() : anonClient()
+}
+
+const getProduct = cache(async (slug) => {
+  if (!hasSupabase()) return getProductFresh(slug)
+  const { unstable_cache } = await import('next/cache')
+  return unstable_cache(getProductFresh, ['produk-detail-v1', slug], { revalidate: 30, tags: ['store'] })(slug)
+})
+
+async function getProductFresh(slug) {
   if (!hasSupabase()) {
     const product = demoProducts.find((p) => p.slug === slug && p.is_active)
     const related = demoProducts.filter((p) => p.is_active && p.id !== product?.id).slice(0, 4)
@@ -29,8 +51,7 @@ async function getProduct(slug) {
 
   const shell = await fetchStoreShell()
   const product = (shell.products || []).find((p) => p.slug === slug) || null
-  const { createClient } = await import('@/lib/supabase-server')
-  const supabase = await createClient()
+  const supabase = await anonClient()
 
   let faqs = []
   if (product?.id) {
@@ -46,8 +67,7 @@ async function getProduct(slug) {
   let bundleIds = []
   let promo = {}
   if (product?.id) {
-    const { createTrustedServerClient } = await import('@/lib/supabase-server')
-    const trusted = await createTrustedServerClient()
+    const trusted = await readerClient()
     let { data: fileInfo, error: fileError } = await trusted.from('products').select('file_url, file_name, bundle_product_ids').eq('id', product.id).maybeSingle()
     if (fileError) ({ data: fileInfo } = await trusted.from('products').select('file_url, file_name').eq('id', product.id).maybeSingle())
     delivery = { is_link: !!fileInfo?.file_url, file_name: fileInfo?.file_url ? null : fileInfo?.file_name || null }
@@ -71,8 +91,7 @@ async function getProduct(slug) {
 
   let rating = { count: 0, average: 0 }
   if (product?.id) {
-    const { createTrustedServerClient } = await import('@/lib/supabase-server')
-    const trusted = await createTrustedServerClient()
+    const trusted = await readerClient()
     const { data: ratings } = await trusted.from('product_reviews').select('rating').eq('product_id', product.id).eq('is_approved', true).limit(500)
     if (ratings?.length) rating = { count: ratings.length, average: Math.round((ratings.reduce((sum, r) => sum + Number(r.rating || 0), 0) / ratings.length) * 10) / 10 }
   }
@@ -104,8 +123,7 @@ export default async function ProdukDetailPage({ params }) {
   const data = await getProduct(slug)
   if (!data.product && hasSupabase()) {
     // Slug lama (sebelum dipendekkan) → alihkan permanen ke slug baru.
-    const { createClient } = await import('@/lib/supabase-server')
-    const supabase = await createClient()
+    const supabase = await anonClient()
     const { data: hit } = await supabase.from('product_slug_redirects').select('product:products(slug)').eq('old_slug', slug).maybeSingle()
     if (hit?.product?.slug) redirect(`/produk/${hit.product.slug}`)
   }
