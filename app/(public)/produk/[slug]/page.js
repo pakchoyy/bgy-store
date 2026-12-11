@@ -79,7 +79,7 @@ async function getProductFresh(slug) {
   const all = shell.products || []
   const bundleItems = bundleIds.map((id) => all.find((p) => p.id === id)).filter(Boolean)
   // Produk yang sengaja ditampilkan paling atas di "Guru lain juga melihat" (slug halaman -> slug produk promo)
-  const PIN_RELATED = { caaz54p6: ['f7kue0ab', 'q967yaej'], q967yaej: ['caaz54p6', 'f7kue0ab'] }
+  const PIN_RELATED = { caaz54p6: ['f7kue0ab', 'q967yaej'], q967yaej: ['caaz54p6', 'al0ef0px', 'f7kue0ab'] }
   const pinned = product ? (PIN_RELATED[product.slug] || []).map((s) => all.find((p) => p.slug === s && p.id !== product.id)).filter(Boolean) : []
   const related = product
     ? pinned.concat(all
