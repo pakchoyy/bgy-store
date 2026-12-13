@@ -52,6 +52,6 @@ export async function GET(request, { params }) {
         </div>
       </div>
     ),
-    { ...size, headers: { 'Cache-Control': 'public, max-age=3600, s-maxage=3600' } },
+    { ...size, headers: { 'Cache-Control': 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800' } },
   )
 }

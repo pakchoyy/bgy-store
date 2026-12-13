@@ -5,7 +5,7 @@ import { demoProducts } from '@/lib/demo-data'
 import Testimonials from '@/components/public/Testimonials'
 import { pickHomeReviews } from '@/lib/pick-reviews.mjs'
 
-export const revalidate = 30
+export const revalidate = 600
 // Data toko sama untuk semua pengunjung; tanpa ini fetch Supabase membuat halaman selalu dinamis.
 export const dynamic = 'force-static'
 

@@ -23,7 +23,7 @@ async function getData() {
   }
 }
 
-export const revalidate = 30
+export const revalidate = 600
 export const dynamic = 'force-static'
 
 export default async function ProdukPage() {

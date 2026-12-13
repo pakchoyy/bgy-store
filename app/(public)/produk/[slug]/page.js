@@ -23,7 +23,7 @@ import { SITE_URL } from '@/lib/site'
 
 // Halaman produk sama untuk semua pengunjung: data di-cache 30 detik (tanpa cookie) supaya tidak menembak
 // Supabase & memakai CPU di setiap kunjungan. Perubahan dari admin/MCP tetap muncul lewat tag 'store'.
-export const revalidate = 30
+export const revalidate = 600
 export const dynamic = 'force-static'
 
 async function anonClient() {
@@ -39,7 +39,7 @@ async function readerClient() {
 const getProduct = cache(async (slug) => {
   if (!hasSupabase()) return getProductFresh(slug)
   const { unstable_cache } = await import('next/cache')
-  return unstable_cache(getProductFresh, ['produk-detail-v1', slug], { revalidate: 30, tags: ['store'] })(slug)
+  return unstable_cache(getProductFresh, ['produk-detail-v1', slug], { revalidate: 600, tags: ['store'] })(slug)
 })
 
 async function getProductFresh(slug) {
