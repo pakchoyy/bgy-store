@@ -8,7 +8,7 @@ export const metadata = {
   description: 'Jadwal webinar dan kelas online untuk guru dari Kreacy.',
 }
 
-export const revalidate = 600
+export const revalidate = 86400
 export const dynamic = 'force-static'
 
 export default async function WebinarPage() {

@@ -4,7 +4,7 @@ import FreePageClient from './FreePageClient'
 import { fetchStoreShell, demoShellDataWithProducts, hasSupabase } from '@/lib/store-shell'
 import { demoProducts, demoCategories } from '@/lib/demo-data'
 
-export const revalidate = 600
+export const revalidate = 86400
 // Data toko sama untuk semua pengunjung; tanpa ini fetch Supabase membuat halaman selalu dinamis.
 export const dynamic = 'force-static'
 
