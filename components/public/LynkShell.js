@@ -175,7 +175,7 @@ export default function LynkShell({
                     <div key={item.id} className="mb-2 flex items-center gap-2 rounded-xl border border-slate-200 p-2.5 last:mb-0">
                       <a href={item.slug ? `/produk/${item.slug}` : '/produk'} className="flex min-w-0 flex-1 items-center gap-3 rounded-lg transition-colors hover:bg-slate-50">
                         <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-teal-50 text-[10px] font-bold text-[#0d7a8a]">
-                          {item.cover_path ? <img src={item.cover_path} alt="" className="h-full w-full object-cover" /> : 'Kreacy'}
+                          {item.cover_path ? <img src={item.cover_path} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" /> : 'Kreacy'}
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="block text-sm font-semibold leading-snug text-slate-900 line-clamp-2">{item.title}</span>
@@ -250,7 +250,7 @@ export default function LynkShell({
 
         {bannerEnabled && bannerUrl && (
           <div className="rounded-2xl overflow-hidden shadow-lg mb-4 border border-white/20">
-            <img src={bannerUrl} alt="Banner" className="w-full h-auto object-cover" />
+            <img src={bannerUrl} alt="Banner" fetchPriority="high" decoding="async" className="w-full h-auto object-cover" />
           </div>
         )}
 

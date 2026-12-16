@@ -23,7 +23,10 @@ const nextConfig = {
   compress: true,
   images: {
     formats: ['image/avif', 'image/webp'],
-    minimumCacheTTL: 60 * 60 * 24 * 30,
+    // Kartu produk paling lebar ~480px, jadi tidak perlu varian 1080-3840.
+    deviceSizes: [360, 414, 480, 640, 828],
+    imageSizes: [64, 96, 128, 160, 240, 320],
+    minimumCacheTTL: 60 * 60 * 24 * 365,
     remotePatterns: supabaseHost ? [{ protocol: 'https', hostname: supabaseHost, pathname: '/storage/v1/object/public/**' }] : [],
   },
   async headers() {
