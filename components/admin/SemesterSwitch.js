@@ -1,5 +1,5 @@
 import { assertAdminAction } from '@/lib/admin-auth'
-import { revalidatePath } from 'next/cache'
+import { revalidateTag } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase-server'
 
@@ -16,7 +16,7 @@ async function setSemesterView(formData) {
     { key: 'hide_semester_1', value: hide1 ? 'true' : 'false' },
     { key: 'hide_semester_2', value: hide2 ? 'true' : 'false' },
   ], { onConflict: 'key' })
-  revalidatePath('/', 'layout')
+  revalidateTag('store')
   redirect('/admin/produk')
 }
 

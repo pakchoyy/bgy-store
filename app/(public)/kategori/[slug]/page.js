@@ -1,6 +1,6 @@
 import LynkShell from '@/components/public/LynkShell'
 import ProductStack from '@/components/public/ProductStack'
-import Link from 'next/link'
+import { notFound } from 'next/navigation'
 import { demoProducts, demoCategories } from '@/lib/demo-data'
 import { fetchStoreShell, demoShellData, hasSupabase } from '@/lib/store-shell'
 
@@ -40,18 +40,7 @@ export default async function KategoriPage({ params }) {
   const data = await getData(slug)
   const { category, products, navItems, appearance, footerConfig, announcement } = data
 
-  if (!category) {
-    return (
-      <LynkShell appearance={appearance} navItems={navItems} footerConfig={footerConfig} announcement={announcement}>
-        <div className="bg-white/95 rounded-2xl p-8 text-center shadow-sm">
-          <h1 className="text-lg font-extrabold text-gray-900 mb-2">Kategori Tidak Ditemukan</h1>
-          <Link href="/" className="text-sm font-bold text-[#0ea5a0]">
-            Kembali ke Home
-          </Link>
-        </div>
-      </LynkShell>
-    )
-  }
+  if (!category) notFound()
 
   return (
     <LynkShell

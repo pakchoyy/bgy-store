@@ -1,3 +1,4 @@
+import { revalidateTag } from 'next/cache'
 import { assertAdminAction } from '@/lib/admin-auth'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase-server'
@@ -21,6 +22,7 @@ async function simpan(formData) {
     }
   }
   const { error } = await supabase.from('settings').upsert([{ key: 'related_promo', value: JSON.stringify(val) }], { onConflict: 'key' })
+  revalidateTag('store')
   redirect(`/admin/promo-produk?toast=${error ? 'error' : 'success'}`)
 }
 

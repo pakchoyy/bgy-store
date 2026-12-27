@@ -5,16 +5,14 @@ import { demoProducts } from '@/lib/demo-data'
 import Testimonials from '@/components/public/Testimonials'
 import { pickHomeReviews } from '@/lib/pick-reviews.mjs'
 
-export const revalidate = 86400
+export const revalidate = 3600
 // Data toko sama untuk semua pengunjung; tanpa ini fetch Supabase membuat halaman selalu dinamis.
 export const dynamic = 'force-static'
 
 async function getData() {
   if (!hasSupabase()) {
-    const saved = typeof window !== 'undefined' ? JSON.parse(localStorage.getItem('_bgym_demo_products') || '[]') : []
-    const allProducts = saved.length ? saved : demoProducts
     return demoShellData({
-      products: allProducts.filter((p) => p.is_active).sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0)),
+      products: demoProducts.filter((p) => p.is_active).sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0)),
     })
   }
 
@@ -22,7 +20,7 @@ async function getData() {
   const products = (shell.products || []).filter((p) => p.show_on_home !== false).slice().sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
 
   const { unstable_cache } = await import('next/cache')
-  const reviews = await unstable_cache(fetchHomeReviews, ['home-reviews-v2'], { revalidate: 300, tags: ['store'] })()
+  const reviews = await unstable_cache(fetchHomeReviews, ['home-reviews-v2'], { revalidate: 86400, tags: ['store'] })()
 
   return { ...shell, products, reviews: pickHomeReviews(reviews, 16) }
 }
@@ -55,15 +53,14 @@ async function fetchHomeReviews() {
   const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, {
     auth: { persistSession: false, autoRefreshToken: false },
   })
-  const reviewQuery = (columns) => db
+  const { data, error } = await db
     .from('product_reviews')
-    .select(columns)
+    .select('id, reviewer_name, reviewer_institution, rating, comment, product:products(title)')
     .eq('is_approved', true)
     .gte('rating', 4)
     .not('comment', 'is', null)
     .order('created_at', { ascending: false })
     .limit(80)
-  let { data, error } = await reviewQuery('id, reviewer_name, reviewer_institution, rating, comment, product:products(title)')
-  if (error) ({ data } = await reviewQuery('id, reviewer_name, rating, comment, product:products(title)'))
+  if (error) throw new Error(`home reviews: ${error.message}`)
   return data || []
 }

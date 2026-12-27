@@ -1,3 +1,4 @@
+import { revalidateTag } from 'next/cache'
 import { assertAdminAction } from '@/lib/admin-auth'
 import { createClient } from '@/lib/supabase-server'
 import { redirect } from 'next/navigation'
@@ -22,6 +23,7 @@ async function saveFooter(formData) {
     const { error } = await supabase.from('footer_config').upsert(entry, { onConflict: 'key' })
     if (error) redirect('/admin/footer?toast=error')
   }
+  revalidateTag('store')
   redirect('/admin/footer?toast=success')
 }
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useState, useCallback, useRef } from 'react';
+import { createContext, useContext, useState, useCallback, useMemo, useRef } from 'react';
 import { cn } from '@/lib/utils';
 
 const ToastContext = createContext();
@@ -33,15 +33,18 @@ export function ToastProvider({ children }) {
     return id;
   }, [removeToast]);
 
+  // Hanya addToast yang dibagikan, supaya halaman tidak render ulang tiap notifikasi muncul.
+  const value = useMemo(() => ({ addToast }), [addToast]);
+
   return (
-    <ToastContext.Provider value={{ addToast, removeToast, toasts }}>
+    <ToastContext.Provider value={value}>
       {children}
-      <Toaster />
+      <Toaster toasts={toasts} onClose={removeToast} />
     </ToastContext.Provider>
   );
 }
 
-export function Toast({ id, message, type = 'default', onClose }) {
+function Toast({ id, message, type = 'default', onClose }) {
   const styles = {
     default: { badge: 'bg-slate-100 text-slate-700', icon: 'ℹ' },
     success: { badge: 'bg-emerald-100 text-emerald-700', icon: '✓' },
@@ -82,9 +85,7 @@ export function Toast({ id, message, type = 'default', onClose }) {
   );
 }
 
-export function Toaster() {
-  const { toasts, removeToast } = useContext(ToastContext);
-
+function Toaster({ toasts, onClose }) {
   return (
     <div aria-live="polite" className="pointer-events-none fixed inset-x-4 bottom-24 z-[60] flex flex-col items-end gap-2 sm:left-auto lg:bottom-4 [&>*]:pointer-events-auto">
       {toasts.map((toast) => (
@@ -93,7 +94,7 @@ export function Toaster() {
           id={toast.id}
           message={toast.message}
           type={toast.type}
-          onClose={removeToast}
+          onClose={onClose}
         />
       ))}
     </div>

@@ -15,15 +15,16 @@ import ProductReviewList from '@/components/public/ProductReviewList'
 import { demoProducts } from '@/lib/demo-data'
 import { fetchStoreShell, demoShellData, hasSupabase } from '@/lib/store-shell'
 import Link from 'next/link'
-import { redirect } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import { whatsappUrl, parsePreviewImages, formatRupiah } from '@/lib/utils'
+import { maskAnonymous } from '@/lib/pick-reviews.mjs'
 import ProductStack from '@/components/public/ProductStack'
 import FlashCountdown from '@/components/public/FlashCountdown'
 import { SITE_URL } from '@/lib/site'
 
-// Halaman produk sama untuk semua pengunjung: data di-cache 30 detik (tanpa cookie) supaya tidak menembak
+// Halaman produk sama untuk semua pengunjung: data di-cache 1 jam (tanpa cookie) supaya tidak menembak
 // Supabase & memakai CPU di setiap kunjungan. Perubahan dari admin/MCP tetap muncul lewat tag 'store'.
-export const revalidate = 86400
+export const revalidate = 3600
 export const dynamic = 'force-static'
 
 async function anonClient() {
@@ -39,7 +40,7 @@ async function readerClient() {
 const getProduct = cache(async (slug) => {
   if (!hasSupabase()) return getProductFresh(slug)
   const { unstable_cache } = await import('next/cache')
-  return unstable_cache(getProductFresh, ['produk-detail-v1', slug], { revalidate: 86400, tags: ['store'] })(slug)
+  return unstable_cache(getProductFresh, ['produk-detail-v2', slug], { revalidate: 3600, tags: ['store'] })(slug)
 })
 
 async function getProductFresh(slug) {
@@ -68,8 +69,7 @@ async function getProductFresh(slug) {
   let promo = {}
   if (product?.id) {
     const trusted = await readerClient()
-    let { data: fileInfo, error: fileError } = await trusted.from('products').select('file_url, file_name, bundle_product_ids').eq('id', product.id).maybeSingle()
-    if (fileError) ({ data: fileInfo } = await trusted.from('products').select('file_url, file_name').eq('id', product.id).maybeSingle())
+    const { data: fileInfo } = await trusted.from('products').select('file_url, file_name, bundle_product_ids').eq('id', product.id).maybeSingle()
     delivery = { is_link: !!fileInfo?.file_url, file_name: fileInfo?.file_url ? null : fileInfo?.file_name || null }
     bundleIds = Array.isArray(fileInfo?.bundle_product_ids) ? fileInfo.bundle_product_ids : []
     const { data: promoRows } = await supabase.from('settings').select('key,value').or('key.like.promo_after_download_%,key.eq.related_promo')
@@ -90,13 +90,15 @@ async function getProductFresh(slug) {
     : []
 
   let rating = { count: 0, average: 0 }
+  let reviews = []
   if (product?.id) {
     const trusted = await readerClient()
-    const { data: ratings } = await trusted.from('product_reviews').select('rating').eq('product_id', product.id).eq('is_approved', true).limit(500)
-    if (ratings?.length) rating = { count: ratings.length, average: Math.round((ratings.reduce((sum, r) => sum + Number(r.rating || 0), 0) / ratings.length) * 10) / 10 }
+    const { data: ratings } = await trusted.from('product_reviews').select('id, reviewer_name, reviewer_institution, rating, comment, created_at, source').eq('product_id', product.id).eq('is_approved', true).order('created_at', { ascending: false }).limit(500)
+    if (ratings?.length) rating = { count: ratings.length, average: Math.round((ratings.reduce((sum, r) => sum + Number(r.rating || 0), 0) / ratings.length) * 10) / 10, fromBgy: ratings.some((r) => r.source === 'bgy') }
+    reviews = (ratings || []).slice(0, 10).map(maskAnonymous)
   }
 
-  return { ...shell, product: product ? { ...product, ...delivery } : null, faqs, bundleItems, related: withPromo(related, parsePromo(promo.related_promo), product?.slug), promo, rating }
+  return { ...shell, product: product ? { ...product, ...delivery } : null, faqs, bundleItems, related: withPromo(related, parsePromo(promo.related_promo), product?.slug), promo, rating, reviews }
 }
 
 export async function generateMetadata({ params }) {
@@ -127,23 +129,10 @@ export default async function ProdukDetailPage({ params }) {
     const { data: hit } = await supabase.from('product_slug_redirects').select('product:products(slug)').eq('old_slug', slug).maybeSingle()
     if (hit?.product?.slug) redirect(`/produk/${hit.product.slug}`)
   }
-  const { product, navItems, appearance, footerConfig, announcement, faqs, bundleItems = [], related = [], promo = {}, rating = { count: 0, average: 0 } } = data
-  const previewImages = parsePreviewImages(product?.preview_path)
+  if (!data.product) notFound()
+  const { product, navItems, appearance, footerConfig, announcement, faqs, bundleItems = [], related = [], promo = {}, rating = { count: 0, average: 0 }, reviews = [] } = data
+  const previewImages = parsePreviewImages(product.preview_path)
   const bundleWorth = bundleItems.reduce((sum, p) => sum + Number(p.sale_price || 0), 0)
-
-  if (!product) {
-    return (
-      <LynkShell appearance={appearance} navItems={navItems} footerConfig={footerConfig} announcement={announcement} pageHasHeading topBarTitle="Produk">
-        <div className="bg-white/95 rounded-2xl p-8 text-center shadow-sm">
-          <h1 className="text-lg font-semibold text-gray-900 mb-2">Produk Tidak Ditemukan</h1>
-          <p className="text-sm text-gray-500 mb-4">Produk tidak tersedia atau telah dihapus.</p>
-          <Link href="/produk" className="inline-flex text-sm font-bold text-[#0ea5a0]">
-            Lihat Produk Lain
-          </Link>
-        </div>
-      </LynkShell>
-    )
-  }
 
   const isSoldOut = product.stock_type === 'limited' && product.stock_qty <= 0
   const siteUrl = SITE_URL
@@ -203,7 +192,7 @@ export default async function ProdukDetailPage({ params }) {
             <div className="mt-3">
               {isFlexiblePrice(product) ? (
                 <p className="text-sm text-gray-600">
-                  Mulai <span className="font-numeric text-2xl font-bold text-emerald-700">Rp{lowestPrice(product).toLocaleString('id-ID')}</span>
+                  Mulai <span className="font-numeric text-2xl font-bold text-emerald-700">{formatRupiah(lowestPrice(product))}</span>
                   <span className="block text-xs text-gray-500">Kamu bisa pilih nominal saat membeli.</span>
                 </p>
               ) : (
@@ -263,7 +252,7 @@ export default async function ProdukDetailPage({ params }) {
           {product.type !== 'free' && (
             <section className="rounded-2xl border border-slate-200 bg-white p-5">
               <h2 className="mb-4 text-xl font-semibold text-gray-950">Review Pengguna</h2>
-              <ProductReviewList productId={product.id} />
+              <ProductReviewList reviews={reviews} rating={rating} />
             </section>
           )}
 
@@ -286,7 +275,6 @@ export default async function ProdukDetailPage({ params }) {
               file_size: product.file_size,
               purchase_button_label: product.purchase_button_label,
               pay_what_you_want: product.pay_what_you_want,
-              slug: product.slug,
               is_link: product.is_link,
               file_name: product.file_name,
             }}

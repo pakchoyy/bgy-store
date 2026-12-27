@@ -5,11 +5,10 @@ const SUPABASE_PUBLIC = (() => {
   try { return `https://${new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname}/storage/v1/object/public/` } catch { return null }
 })()
 export const canOptimize = (src) => typeof src === 'string' && (src.startsWith('/') || (SUPABASE_PUBLIC && src.startsWith(SUPABASE_PUBLIC)))
-import { getCardLayout } from '@/lib/utils'
+import { formatRupiah, getCardLayout } from '@/lib/utils'
 import { isFlexiblePrice, lowestPrice } from '@/lib/pricing.mjs'
 import EventCountdown from '@/components/public/EventCountdown'
 
-const fmt = (value) => `Rp${Number(value || 0).toLocaleString('id-ID')}`
 
 function PricePill({ product, isFree, isSoldOut, className = '' }) {
   const hasDiscount = !isFree && !isFlexiblePrice(product) && product.original_price && product.original_price > product.sale_price
@@ -19,7 +18,7 @@ function PricePill({ product, isFree, isSoldOut, className = '' }) {
         <span className="rounded-md bg-gradient-to-r from-amber-400 to-orange-500 px-1.5 py-0.5 text-[11px] font-bold uppercase text-white">⚡ Flash sale</span>
       )}
       {hasDiscount && !isSoldOut && (
-        <span className="font-numeric text-xs font-semibold text-gray-500 line-through">{fmt(product.original_price)}</span>
+        <span className="font-numeric text-xs font-semibold text-gray-500 line-through">{formatRupiah(product.original_price)}</span>
       )}
       <span
         className={`rounded-lg px-3 py-1.5 text-xs font-bold ${
@@ -30,7 +29,7 @@ function PricePill({ product, isFree, isSoldOut, className = '' }) {
               : 'bg-emerald-700 text-white shadow-sm shadow-emerald-600/30'
         }`}
       >
-        {isSoldOut ? 'Habis' : isFree ? 'Gratis' : isFlexiblePrice(product) ? `Mulai ${fmt(lowestPrice(product))}` : fmt(product.sale_price)}
+        {isSoldOut ? 'Habis' : isFree ? 'Gratis' : isFlexiblePrice(product) ? `Mulai ${formatRupiah(lowestPrice(product))}` : formatRupiah(product.sale_price)}
       </span>
     </span>
   )

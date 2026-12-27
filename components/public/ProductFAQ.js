@@ -1,39 +1,22 @@
-'use client';
-
-import { useState } from 'react';
-
 export default function ProductFAQ({ faqs }) {
-  const [openId, setOpenId] = useState(null);
+  if (!faqs?.length) return null
 
-  if (!faqs || faqs.length === 0) return null;
-
-  const sorted = [...faqs]
-    .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
-    .filter((faq, index, arr) => arr.findIndex(item => item.question?.trim().toLowerCase() === faq.question?.trim().toLowerCase()) === index);
+  // Pertanyaan yang sama hanya tampil sekali. faqs sudah urut dari database.
+  const unique = faqs.filter((faq, index) => faqs.findIndex((f) => f.question?.trim().toLowerCase() === faq.question?.trim().toLowerCase()) === index)
 
   return (
     <div className="space-y-2">
-      {sorted.map((faq) => (
-        <div key={faq.id} className="border border-gray-100 rounded-xl overflow-hidden">
-          <button
-            onClick={() => setOpenId(openId === faq.id ? null : faq.id)}
-            className="w-full flex items-center justify-between px-4 py-3 text-left text-sm font-semibold text-gray-900 hover:bg-gray-50 transition-colors"
-          >
-            <span>{faq.question}</span>
-            <svg
-              className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${openId === faq.id ? 'rotate-180' : ''}`}
-              fill="none" stroke="currentColor" viewBox="0 0 24 24"
-            >
+      {unique.map((faq) => (
+        <details key={faq.id} name="faq-produk" className="group overflow-hidden rounded-xl border border-gray-100">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-gray-900 transition-colors hover:bg-gray-50 [&::-webkit-details-marker]:hidden">
+            {faq.question}
+            <svg aria-hidden="true" className="h-4 w-4 shrink-0 text-gray-400 transition-transform duration-200 group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
             </svg>
-          </button>
-          {openId === faq.id && (
-            <div className="px-4 pb-3 text-sm text-gray-600 leading-relaxed border-t border-gray-100 pt-3">
-              {faq.answer}
-            </div>
-          )}
-        </div>
+          </summary>
+          <div className="border-t border-gray-100 px-4 py-3 text-sm leading-relaxed text-gray-600">{faq.answer}</div>
+        </details>
       ))}
     </div>
-  );
+  )
 }

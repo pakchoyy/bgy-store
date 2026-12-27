@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { revalidateTag } from 'next/cache'
 import { createServiceClient, hasServiceRole } from '@/lib/supabase-server'
 import { syncBgyReviews } from '@/lib/bgy-reviews-sync'
 
@@ -25,7 +26,10 @@ export async function GET(request) {
 
   // Ulasan aplikasi BGY ikut tampil di produk lisensinya.
   let reviews
-  try { reviews = await syncBgyReviews(supabase) } catch (e) { reviews = { error: e.message } }
+  try {
+    reviews = await syncBgyReviews(supabase)
+    if (reviews.added || reviews.removed) revalidateTag('store')
+  } catch (e) { reviews = { error: e.message } }
 
   return NextResponse.json({ expired: expired?.length || 0, reviews, error: error?.message || null })
 }

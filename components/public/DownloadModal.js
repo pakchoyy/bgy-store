@@ -1,20 +1,21 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CloseButton } from '@/components/ui/close-button';
+import { Modal } from '@/components/ui/modal';
+import { startTip } from '@/lib/start-tip';
+import { formatRupiah } from '@/lib/utils';
 
 const TIP_PRESETS = [5000, 10000, 20000, 50000];
 const MIN_TIP = 1000;
-const formatTip = (value) => `Rp${Number(value || 0).toLocaleString('id-ID')}`;
 
-export default function DownloadModal({ product, isOpen, onClose, settings, skipTraktir = false }) {
+export default function DownloadModal({ product, onClose, settings, skipTraktir = false }) {
   const [phase, setPhase] = useState(skipTraktir ? 2 : 1);
-  const [countdown, setCountdown] = useState(5);
+  const started = useRef(false);
   const [downloading, setDownloading] = useState(false);
   const [showTraktirForm, setShowTraktirForm] = useState(false);
   const [tipAmount, setTipAmount] = useState(5000);
   const [customTip, setCustomTip] = useState('');
-  const [redirecting, setRedirecting] = useState(false);
   const [tipBusy, setTipBusy] = useState(false);
   const [tipError, setTipError] = useState('');
   const [downloadError, setDownloadError] = useState('');
@@ -34,38 +35,16 @@ export default function DownloadModal({ product, isOpen, onClose, settings, skip
   }, [confirmAgain]);
 
   useEffect(() => {
-    if (isOpen) {
-      setPhase(skipTraktir ? 2 : 1);
-      setCountdown(5);
-      setDownloading(false);
-      setShowTraktirForm(false);
-      setTipAmount(5000);
-      setCustomTip('');
-      setRedirecting(false);
-      setTipBusy(false);
-      setTipError('');
-      setDownloadError('');
-      setDownloaded(false);
-      setConfirmAgain(false);
-      setLinkUrl('');
-      setLinkCopied(false);
-      setEmailState('idle');
-      setEmailError('');
-    }
-  }, [isOpen, skipTraktir]);
-
-  useEffect(() => {
     const onPageShow = (event) => {
       if (event.persisted) {
         setTipBusy(false);
-        setRedirecting(false);
       }
     };
     window.addEventListener('pageshow', onPageShow);
     return () => window.removeEventListener('pageshow', onPageShow);
   }, []);
 
-  const triggerDownload = useCallback(async () => {
+  const triggerDownload = async () => {
     setDownloading(true);
     setDownloadError('');
     try {
@@ -85,43 +64,34 @@ export default function DownloadModal({ product, isOpen, onClose, settings, skip
       setDownloading(false);
       setDownloadError(e.message || 'File belum dapat diunduh. Coba lagi.');
     }
-  }, [product]);
+  };
 
+  // Produk "bayar seikhlasnya" sudah memilih gratis di halamannya: langsung unduh.
   useEffect(() => {
-    if (phase !== 2 || downloading || downloadError || downloaded) return;
-    if (countdown > 0) {
-      const timer = setTimeout(() => setCountdown((c) => c - 1), 1000);
-      return () => clearTimeout(timer);
-    }
+    if (!skipTraktir || started.current) return;
+    started.current = true;
     triggerDownload();
-  }, [phase, countdown, downloading, downloadError, downloaded, triggerDownload]);
-
-  const handleSkipTraktir = useCallback(() => {
-    setPhase(2);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const submitTraktir = useCallback(async (event) => {
+  const handleSkipTraktir = () => {
+    setPhase(2);
+    triggerDownload();
+  };
+
+  const submitTraktir = async (event) => {
     event.preventDefault();
     setTipBusy(true);
     setTipError('');
     try {
-      const response = await fetch('/api/traktir', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ amount: tipAmount, product_id: product.id }),
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'Gagal menyiapkan pembayaran. Coba lagi ya.');
-      if (!data.payment_url || new URL(data.payment_url).protocol !== 'https:') throw new Error('Tautan pembayaran tidak tersedia.');
-      setRedirecting(true);
-      window.location.assign(data.payment_url);
+      await startTip(tipAmount, product.id);
     } catch (submitError) {
       setTipError(submitError.message);
       setTipBusy(false);
     }
-  }, [tipAmount, product]);
+  };
 
-  const sendLinkEmail = useCallback(async (event) => {
+  const sendLinkEmail = async (event) => {
     event.preventDefault();
     setEmailState('sending');
     setEmailError('');
@@ -138,35 +108,15 @@ export default function DownloadModal({ product, isOpen, onClose, settings, skip
       setEmailError(e.message);
       setEmailState('idle');
     }
-  }, [product, email]);
-
-  const handleBackdropClick = useCallback((e) => {
-    if (e.target === e.currentTarget && (phase === 1 || downloaded)) {
-      onClose();
-    }
-  }, [phase, downloaded, onClose]);
-
-  if (!isOpen || !product) return null;
+  };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="download-modal-title"
-      style={{ backgroundColor: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(4px)' }}
-      onClick={handleBackdropClick}
-    >
-      <div
-        className={`bg-white rounded-xl shadow-2xl w-full max-w-md overflow-hidden transition duration-300 ${
-          phase === 1 ? 'animate-fadeIn scale-100' : 'animate-slideUp'
-        }`}
-        onClick={(e) => e.stopPropagation()}
-      >
+    <Modal label={`Download ${product.title}`} onClose={onClose} dismissible={phase === 1 || downloaded || !!downloadError} className="animate-slideUp !m-auto max-h-[92dvh] w-[calc(100%-2rem)] max-w-md rounded-xl bg-white shadow-2xl">
+      <div className="max-h-[92dvh] overflow-y-auto overscroll-contain">
         {phase === 1 && (
           <div className="p-6">
             <div className="flex items-center justify-between mb-4">
-              <h3 id="download-modal-title" className="text-lg font-bold text-gray-900">Download {product.title}</h3>
+              <h3 className="text-lg font-bold text-gray-900">Download {product.title}</h3>
               <CloseButton onClick={onClose} />
             </div>
 
@@ -264,7 +214,7 @@ export default function DownloadModal({ product, isOpen, onClose, settings, skip
                     />
                   </span>
                   {customTip && tipAmount < MIN_TIP && (
-                    <span className="mt-1 block text-[11px] font-medium text-red-600">Minimal {formatTip(MIN_TIP)}</span>
+                    <span className="mt-1 block text-[11px] font-medium text-red-600">Minimal {formatRupiah(MIN_TIP)}</span>
                   )}
                 </label>
 
@@ -273,7 +223,7 @@ export default function DownloadModal({ product, isOpen, onClose, settings, skip
                   disabled={tipBusy || tipAmount < MIN_TIP}
                   className="mt-4 flex min-h-12 w-full items-center justify-center rounded-xl bg-emerald-700 px-6 text-sm font-bold text-white shadow-md shadow-emerald-600/25 transition-[background-color,transform] duration-150 hover:bg-emerald-800 active:scale-[0.97] disabled:opacity-60"
                 >
-                  {redirecting ? 'Membuka QRIS...' : tipBusy ? 'Menyiapkan QRIS...' : `☕ Traktir ${formatTip(tipAmount)}`}
+                  {tipBusy ? 'Menyiapkan QRIS...' : `☕ Traktir ${formatRupiah(tipAmount)}`}
                 </button>
 
                 <button
@@ -346,25 +296,7 @@ export default function DownloadModal({ product, isOpen, onClose, settings, skip
                   </>
                 )}
               </p>
-            ) : (
-              <div className="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-lg p-3 mb-4">
-                <p className="text-xs font-semibold text-amber-700">
-                  {settings?.promo_download_text || '💡 Unduh dalam hitungan detik! File akan otomatis terdownload.'}
-                </p>
-              </div>
-            )}
-
-            {countdown > 0 && !downloading && !downloaded && !downloadError && (
-              <div className="mb-4">
-                <div className="w-full bg-gray-200 rounded-full h-2.5 mb-2">
-                  <div
-                    className="bg-gradient-to-r from-[#0ea5a0] to-[#2d6a7f] h-2.5 rounded-full transition-[width] duration-1000 ease-linear"
-                    style={{ width: `${((5 - countdown) / 5) * 100}%` }}
-                  />
-                </div>
-                <p className="text-sm text-gray-500">Download otomatis dalam {countdown} detik...</p>
-              </div>
-            )}
+            ) : null}
 
             {downloadError && (
               <p role="alert" className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">
@@ -413,7 +345,7 @@ export default function DownloadModal({ product, isOpen, onClose, settings, skip
                     : (product.is_link ? 'Buka link lagi' : 'File tidak ketemu? Download ulang')}
                 </button>}
               </div>
-            ) : !downloading && (downloadError || countdown === 0) ? (
+            ) : !downloading && downloadError ? (
               <button
                 type="button"
                 onClick={triggerDownload}
@@ -425,19 +357,6 @@ export default function DownloadModal({ product, isOpen, onClose, settings, skip
           </div>
         )}
       </div>
-
-      <style jsx global>{`
-        @keyframes fadeIn {
-          from { opacity: 0; transform: scale(0.95); }
-          to { opacity: 1; transform: scale(1); }
-        }
-        @keyframes slideUp {
-          from { opacity: 0; transform: translateY(20px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-        .animate-fadeIn { animation: fadeIn 0.2s ease-out; }
-        .animate-slideUp { animation: slideUp 0.3s ease-out; }
-      `}</style>
-    </div>
+    </Modal>
   );
 }

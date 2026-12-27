@@ -1,3 +1,4 @@
+import { revalidateTag } from 'next/cache'
 import { createClient, createServiceClient } from '@/lib/supabase-server'
 import { requireAdmin } from '@/lib/admin-auth'
 
@@ -40,6 +41,7 @@ export async function PATCH(request) {
         return Response.json({ error: 'Failed to approve reviews' }, { status: 500 })
       }
 
+      revalidateTag('store')
       return Response.json({ success: true, count: reviewIds.length })
     }
 
@@ -74,6 +76,7 @@ export async function DELETE(request) {
       return Response.json({ error: 'Failed to delete reviews' }, { status: 500 })
     }
 
+    revalidateTag('store')
     return Response.json({ success: true, count: reviewIds.length })
   } catch (error) {
     console.error('[API] Admin reviews DELETE error:', error)

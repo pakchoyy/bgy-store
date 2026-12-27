@@ -91,7 +91,6 @@ function Sidebar({ counts }) {
       items: [
         { href: '/admin/voucher', label: 'Voucher & Kupon', icon: 'ticket' },
         { href: '/admin/settings', label: 'Sistem', icon: 'settings' },
-        { href: '/admin/seo', label: 'SEO', icon: 'search' },
       ],
     },
     {

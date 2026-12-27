@@ -52,7 +52,7 @@ export default async function NotFound() {
         {products.length > 0 && (
           <section aria-labelledby="nf-products">
             <h2 id="nf-products" className="mb-2 px-1 text-xs font-bold uppercase tracking-wider text-white">Mungkin kamu cari ini</h2>
-            <ProductStack products={products} animate={false} />
+            <ProductStack products={products} />
           </section>
         )}
       </div>

@@ -48,7 +48,6 @@ export default async function AdminDashboard() {
     .reduce((sum, o) => sum + (o.amount || o.price || 0), 0)
   const dailyOrders = orders.filter(o => String(o.created_at || '').startsWith(today)).length
 
-  const recentProducts = [...products].sort((a, b) => (b.created_at || 0) - (a.created_at || 0)).slice(0, 5)
   const topDownloads = [...products].sort((a, b) => (b.download_count || 0) - (a.download_count || 0)).slice(0, 5)
   const revenueDays = Array.from({ length: 30 }, (_, i) => {
     const date = new Date()

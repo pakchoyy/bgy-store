@@ -2,12 +2,7 @@ import ProductCard from '@/components/public/ProductCard'
 import ContentBlockCard from '@/components/public/ContentBlockCard'
 import PromoCard from '@/components/public/PromoCard'
 import { getCardLayout } from '@/lib/utils'
-import { ScrollReveal } from '@/components/ui/scroll-reveal'
 import ShowMore from '@/components/public/ShowMore'
-
-function StaticWrap({ className, children }) {
-  return <div className={className}>{children}</div>
-}
 
 function mergeItems(products, contentBlocks) {
   const blocks = [...contentBlocks].sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
@@ -32,9 +27,8 @@ function mergeItems(products, contentBlocks) {
 const plainText = (html) => String(html || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase()
 
 // beforeBlock = { text, node }: node (mis. ulasan pembeli) disisipkan tepat di atas blok yang tulisannya memuat `text`.
-export default function ProductStack({ products = [], contentBlocks = [], emptyText = 'Belum ada produk', animate = true, beforeBlock = null }) {
+export default function ProductStack({ products = [], contentBlocks = [], emptyText = 'Belum ada produk', beforeBlock = null, onSelect }) {
   const items = mergeItems(products, contentBlocks)
-  const Wrap = animate ? ScrollReveal : StaticWrap
 
   if (!items.length) {
     return (
@@ -57,7 +51,7 @@ export default function ProductStack({ products = [], contentBlocks = [], emptyT
   const marker = beforeBlock?.text ? beforeBlock.text.toLowerCase() : null
   let inserted = false
 
-  items.forEach((item, index) => {
+  items.forEach((item) => {
     if (item._kind === 'block') {
       flush()
       if (marker && !inserted && plainText(item.text_content || item.title).includes(marker)) {
@@ -67,16 +61,16 @@ export default function ProductStack({ products = [], contentBlocks = [], emptyT
       limit = item.collapse_after || null
       shown = 0
       nodes.push(
-        <Wrap key={`block-${item.id}`} className="col-span-6" delay={Math.min(index, 8) * 45}>
+        <div key={`block-${item.id}`} className="col-span-6">
           <ContentBlockCard block={item} />
-        </Wrap>
+        </div>
       )
       return
     }
     const node = (
-      <Wrap key={`product-${item.id}`} className={getCardLayout(item.card_layout).grid} delay={Math.min(index, 8) * 45}>
-        {item._promo ? <PromoCard promo={item} /> : <ProductCard product={item} />}
-      </Wrap>
+      <div key={`product-${item.id}`} className={getCardLayout(item.card_layout).grid}>
+        {item._promo ? <PromoCard promo={item} /> : <ProductCard product={item} onSelect={onSelect} />}
+      </div>
     )
     if (limit && shown >= limit) hidden.push(node)
     else { nodes.push(node); shown++ }

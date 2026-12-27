@@ -33,6 +33,22 @@ function escapeAttr(value) {
   return String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
 }
 
+const btn = 'flex h-9 min-w-9 items-center justify-center gap-0.5 rounded-lg px-1.5 text-emerald-900 transition-colors hover:bg-emerald-100 active:bg-emerald-200 disabled:opacity-40'
+const keep = { onMouseDown: (e) => e.preventDefault() }
+
+function Tool({ title, children, ...props }) {
+  return <button type="button" title={title} aria-label={title} className={btn} {...keep} {...props}>{children}</button>
+}
+
+function MenuButton({ title, open, children, ...props }) {
+  return (
+    <button type="button" title={title} aria-label={title} aria-expanded={open} className={btn} {...keep} {...props}>
+      {children}
+      <ChevronDown size={12} aria-hidden="true" />
+    </button>
+  )
+}
+
 export default function RichTextEditor({ value, onChange, placeholder = 'Tulis di sini...', minHeight = 220 }) {
   const editorRef = useRef(null)
   const rangeRef = useRef(null)
@@ -217,27 +233,9 @@ export default function RichTextEditor({ value, onChange, placeholder = 'Tulis d
     setMenu(null)
   }
 
-  const btn = 'flex h-9 min-w-9 items-center justify-center gap-0.5 rounded-lg px-1.5 text-emerald-900 transition-colors hover:bg-emerald-100 active:bg-emerald-200 disabled:opacity-40'
-  const keep = { onMouseDown: (e) => e.preventDefault() }
   const popover = 'absolute left-0 top-full z-30 mt-1 rounded-xl bg-white p-2 shadow-xl ring-1 ring-slate-200'
 
-  function Tool({ title, onClick, children, disabled }) {
-    return (
-      <button type="button" title={title} aria-label={title} disabled={disabled || codeView} className={btn} {...keep} onClick={onClick}>
-        {children}
-      </button>
-    )
-  }
-
-  function MenuButton({ id, title, children }) {
-    return (
-      <button type="button" title={title} aria-label={title} aria-expanded={menu === id} disabled={codeView} className={btn} {...keep} onClick={() => { saveRange(); setMenu(menu === id ? null : id) }}>
-        {children}
-        <ChevronDown size={12} aria-hidden="true" />
-      </button>
-    )
-  }
-
+  const toggleMenu = (id) => { saveRange(); setMenu(menu === id ? null : id) }
   const icon = { size: 18, strokeWidth: 2, 'aria-hidden': true }
 
   return (
@@ -247,7 +245,7 @@ export default function RichTextEditor({ value, onChange, placeholder = 'Tulis d
     >
       <div className={`flex flex-wrap items-center gap-0.5 border-b border-emerald-100 bg-emerald-50/70 p-1.5 ${fullscreen ? 'rounded-xl' : 'rounded-t-xl'}`}>
         <div className="relative">
-          <MenuButton id="block" title="Gaya paragraf"><Wand {...icon} /></MenuButton>
+          <MenuButton open={menu === 'block'} onClick={() => toggleMenu('block')} disabled={codeView} title="Gaya paragraf"><Wand {...icon} /></MenuButton>
           {menu === 'block' && (
             <div className={`${popover} w-44`}>
               {BLOCKS.map((b) => (
@@ -257,7 +255,7 @@ export default function RichTextEditor({ value, onChange, placeholder = 'Tulis d
           )}
         </div>
         <div className="relative">
-          <MenuButton id="size" title="Ukuran huruf"><span className="text-xs font-bold">Aa</span></MenuButton>
+          <MenuButton open={menu === 'size'} onClick={() => toggleMenu('size')} disabled={codeView} title="Ukuran huruf"><span className="text-xs font-bold">Aa</span></MenuButton>
           {menu === 'size' && (
             <div className={`${popover} grid w-40 grid-cols-4 gap-1`}>
               {SIZES.map((s) => (
@@ -266,13 +264,13 @@ export default function RichTextEditor({ value, onChange, placeholder = 'Tulis d
             </div>
           )}
         </div>
-        <Tool title="Tebal" onClick={() => exec('bold')}><Bold {...icon} /></Tool>
-        <Tool title="Miring" onClick={() => exec('italic')}><Italic {...icon} /></Tool>
-        <Tool title="Garis bawah" onClick={() => exec('underline')}><Underline {...icon} /></Tool>
-        <Tool title="Coret" onClick={() => exec('strikeThrough')}><Strikethrough {...icon} /></Tool>
-        <Tool title="Hapus format" onClick={() => exec('removeFormat')}><Eraser {...icon} /></Tool>
+        <Tool disabled={codeView} title="Tebal" onClick={() => exec('bold')}><Bold {...icon} /></Tool>
+        <Tool disabled={codeView} title="Miring" onClick={() => exec('italic')}><Italic {...icon} /></Tool>
+        <Tool disabled={codeView} title="Garis bawah" onClick={() => exec('underline')}><Underline {...icon} /></Tool>
+        <Tool disabled={codeView} title="Coret" onClick={() => exec('strikeThrough')}><Strikethrough {...icon} /></Tool>
+        <Tool disabled={codeView} title="Hapus format" onClick={() => exec('removeFormat')}><Eraser {...icon} /></Tool>
         <div className="relative">
-          <MenuButton id="color" title="Warna huruf & stabilo"><Palette {...icon} /></MenuButton>
+          <MenuButton open={menu === 'color'} onClick={() => toggleMenu('color')} disabled={codeView} title="Warna huruf & stabilo"><Palette {...icon} /></MenuButton>
           {menu === 'color' && (
             <div className={`${popover} w-56`}>
               <p className="px-1 text-[11px] font-bold text-slate-500">Warna huruf</p>
@@ -290,10 +288,10 @@ export default function RichTextEditor({ value, onChange, placeholder = 'Tulis d
             </div>
           )}
         </div>
-        <Tool title="Daftar poin" onClick={() => exec('insertUnorderedList')}><List {...icon} /></Tool>
-        <Tool title="Daftar nomor" onClick={() => exec('insertOrderedList')}><ListNumbers {...icon} /></Tool>
+        <Tool disabled={codeView} title="Daftar poin" onClick={() => exec('insertUnorderedList')}><List {...icon} /></Tool>
+        <Tool disabled={codeView} title="Daftar nomor" onClick={() => exec('insertOrderedList')}><ListNumbers {...icon} /></Tool>
         <div className="relative">
-          <MenuButton id="align" title="Rata teks"><AlignLeft {...icon} /></MenuButton>
+          <MenuButton open={menu === 'align'} onClick={() => toggleMenu('align')} disabled={codeView} title="Rata teks"><AlignLeft {...icon} /></MenuButton>
           {menu === 'align' && (
             <div className={`${popover} flex gap-1`}>
               <button type="button" aria-label="Rata kiri" className={btn} {...keep} onClick={() => exec('justifyLeft')}><AlignLeft {...icon} /></button>
@@ -303,13 +301,13 @@ export default function RichTextEditor({ value, onChange, placeholder = 'Tulis d
             </div>
           )}
         </div>
-        <Tool title="Sisipkan link" onClick={openLinkPanel}><LinkIcon {...icon} /></Tool>
-        <Tool title="Sisipkan gambar" disabled={uploading} onClick={() => { saveRange(); fileRef.current?.click() }}>
+        <Tool disabled={codeView} title="Sisipkan link" onClick={openLinkPanel}><LinkIcon {...icon} /></Tool>
+        <Tool title="Sisipkan gambar" disabled={uploading || codeView} onClick={() => { saveRange(); fileRef.current?.click() }}>
           {uploading ? <span className="text-[10px] font-bold">...</span> : <Photo {...icon} />}
         </Tool>
-        <Tool title="Sisipkan video YouTube" onClick={openVideoPanel}><BrandYoutube {...icon} /></Tool>
+        <Tool disabled={codeView} title="Sisipkan video YouTube" onClick={openVideoPanel}><BrandYoutube {...icon} /></Tool>
         <div className="relative">
-          <MenuButton id="emoji" title="Emoji"><MoodSmile {...icon} /></MenuButton>
+          <MenuButton open={menu === 'emoji'} onClick={() => toggleMenu('emoji')} disabled={codeView} title="Emoji"><MoodSmile {...icon} /></MenuButton>
           {menu === 'emoji' && (
             <div className={`${popover} grid w-64 grid-cols-8 gap-0.5`}>
               {EMOJIS.map((em) => (
@@ -318,8 +316,8 @@ export default function RichTextEditor({ value, onChange, placeholder = 'Tulis d
             </div>
           )}
         </div>
-        <Tool title="Urungkan" onClick={() => exec('undo')}><ArrowBackUp {...icon} /></Tool>
-        <Tool title="Ulangi" onClick={() => exec('redo')}><ArrowForwardUp {...icon} /></Tool>
+        <Tool disabled={codeView} title="Urungkan" onClick={() => exec('undo')}><ArrowBackUp {...icon} /></Tool>
+        <Tool disabled={codeView} title="Ulangi" onClick={() => exec('redo')}><ArrowForwardUp {...icon} /></Tool>
         <button type="button" title={fullscreen ? 'Kecilkan' : 'Layar penuh'} aria-label={fullscreen ? 'Kecilkan' : 'Layar penuh'} className={btn} {...keep} onClick={() => setFullscreen(!fullscreen)}>
           {fullscreen ? <Minimize {...icon} /> : <Maximize {...icon} />}
         </button>

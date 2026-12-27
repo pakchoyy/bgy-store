@@ -24,7 +24,6 @@ export default function PageForm({ initialData }) {
     content: '',
     is_active: true,
     meta_title: '',
-    meta_description: '',
     ...initialData,
     meta_description: initialData?.meta_description ?? initialData?.meta_desc ?? '',
   })

@@ -1,4 +1,6 @@
+import { revalidateTag } from 'next/cache'
 import { assertAdminAction } from '@/lib/admin-auth'
+import AdminToast, { DemoBadge } from '@/components/admin/AdminToast'
 import { createClient } from '@/lib/supabase-server'
 import { redirect } from 'next/navigation'
 import { demoSettings } from '@/lib/demo-data'
@@ -22,34 +24,8 @@ async function saveAnnouncement(formData) {
     const { error } = await supabase.from('settings').upsert({ key, value }, { onConflict: 'key' })
     if (error) redirect('/admin/announcement?toast=error')
   }
+  revalidateTag('store')
   redirect('/admin/announcement?toast=success')
-}
-
-function DemoBadge() {
-  return (
-    <div className="bg-yellow-50 border border-yellow-200 rounded-lg px-4 py-2 text-sm text-yellow-800 flex items-center gap-2 mb-6">
-      <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
-      </svg>
-      <span>Mode Demo — Data tidak disimpan</span>
-    </div>
-  )
-}
-
-function ToastBar({ toast }) {
-  if (!toast) return null
-  const isSuccess = toast === 'success'
-  const isDemo = toast === 'demo'
-  const bg = isDemo ? 'bg-yellow-50 border-yellow-200 text-yellow-800' : isSuccess ? 'bg-green-50 border-green-200 text-green-800' : 'bg-red-50 border-red-200 text-red-800'
-  const msg = isDemo ? 'Mode Demo — Data tidak disimpan' : isSuccess ? 'Pengumuman berhasil disimpan!' : 'Gagal menyimpan pengumuman'
-  return (
-    <div className={`${bg} border rounded-lg px-4 py-2 text-sm flex items-center gap-2 mb-6`}>
-      <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        {isSuccess ? <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /> : <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />}
-      </svg>
-      <span>{msg}</span>
-    </div>
-  )
 }
 
 export default async function AdminAnnouncement({ searchParams }) {
@@ -85,7 +61,7 @@ export default async function AdminAnnouncement({ searchParams }) {
         <h1 className="text-lg font-extrabold text-gray-900">Announcement Bar</h1>
       </div>
       {isDemo && <DemoBadge />}
-      <ToastBar toast={toast} />
+      <AdminToast toast={toast} message={{ success: 'Pengumuman berhasil disimpan!', error: 'Gagal menyimpan pengumuman' }[toast]} />
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <form action={saveAnnouncement} className="space-y-6">
           <div className="bg-white rounded-xl shadow-card p-6 space-y-4">

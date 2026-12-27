@@ -1,116 +1,24 @@
 'use client'
 
-import { useState, useMemo, useCallback } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
-import { getCardLayout } from '@/lib/utils'
-import SearchInput from '@/components/public/SearchInput'
+import { useState } from 'react'
 import DownloadModal from '@/components/public/DownloadModal'
-import ProductCard from '@/components/public/ProductCard'
-import { ScrollReveal } from '@/components/ui/scroll-reveal'
+import ProdukFilter from '@/components/public/ProdukFilter'
 
 export default function FreePageClient({ products, categories, settings }) {
-  const router = useRouter()
-  const searchParams = useSearchParams()
-  const q = searchParams.get('q') || ''
-  const cat = searchParams.get('category') || ''
-
-  const [selectedCategory, setSelectedCategory] = useState(cat)
-  const [searchQuery, setSearchQuery] = useState(q)
   const [downloadProduct, setDownloadProduct] = useState(null)
-
-  const filtered = useMemo(() => {
-    let result = products
-    if (selectedCategory) {
-      result = result.filter(
-        (p) => p.category_id === selectedCategory || p.category?.slug === selectedCategory
-      )
-    }
-    if (searchQuery) {
-      const sq = searchQuery.toLowerCase()
-      result = result.filter((p) => p.title.toLowerCase().includes(sq))
-    }
-    return result
-  }, [products, selectedCategory, searchQuery])
-
-  const handleSearch = useCallback(
-    (value) => {
-      setSearchQuery(value)
-      const params = new URLSearchParams(searchParams.toString())
-      if (value) params.set('q', value)
-      else params.delete('q')
-      router.replace(`/free?${params.toString()}`, { scroll: false })
-    },
-    [router, searchParams]
-  )
-
-  const handleCategoryClick = useCallback(
-    (slug) => {
-      const next = selectedCategory === slug ? '' : slug
-      setSelectedCategory(next)
-      const params = new URLSearchParams(searchParams.toString())
-      if (next) params.set('category', next)
-      else params.delete('category')
-      router.replace(`/free?${params.toString()}`, { scroll: false })
-    },
-    [router, searchParams, selectedCategory]
-  )
-
-  const categoriesWithProducts = useMemo(() => {
-    const catIds = new Set(products.map((p) => p.category_id))
-    return categories.filter((c) => catIds.has(c.id))
-  }, [products, categories])
+  const used = new Set(products.map((p) => p.category_id))
 
   return (
     <>
-      <div className="space-y-3">
-        <SearchInput initialValue={q} onSearch={handleSearch} placeholder="Cari produk gratis..." />
-
-        {categoriesWithProducts.length > 0 && (
-          <div className="flex flex-wrap gap-2">
-            {categoriesWithProducts.map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                onClick={() => handleCategoryClick(c.slug)}
-                className={`inline-flex min-h-11 items-center px-4 rounded-full text-sm font-bold transition ${
-                  selectedCategory === c.slug
-                    ? 'bg-white text-[#0d7a8a] shadow'
-                    : 'bg-white/20 text-white'
-                }`}
-              >
-                {c.name}
-              </button>
-            ))}
-          </div>
-        )}
-
-        {filtered.length === 0 ? (
-          <div className="bg-white/90 rounded-2xl p-8 text-center text-sm text-gray-500 shadow-sm">
-            Tidak ada produk gratis ditemukan
-          </div>
-        ) : (
-          <div className="grid grid-cols-6 gap-2.5">
-            {filtered.map((product, idx) => {
-              const layout = getCardLayout(product.card_layout)
-              const span = layout.grid
-              return (
-                <ScrollReveal key={product.id} className={span} delay={Math.min(idx, 8) * 50}>
-                  <ProductCard product={product} onSelect={setDownloadProduct} />
-                </ScrollReveal>
-              )
-            })}
-          </div>
-        )}
-      </div>
-
-      {downloadProduct && (
-        <DownloadModal
-          product={downloadProduct}
-          isOpen={!!downloadProduct}
-          onClose={() => setDownloadProduct(null)}
-          settings={settings}
-        />
-      )}
+      <ProdukFilter
+        basePath="/free"
+        products={products}
+        categories={categories.filter((c) => used.has(c.id))}
+        placeholder="Cari produk gratis..."
+        emptyText="Tidak ada produk gratis ditemukan"
+        onSelect={setDownloadProduct}
+      />
+      {downloadProduct && <DownloadModal product={downloadProduct} settings={settings} onClose={() => setDownloadProduct(null)} />}
     </>
   )
 }

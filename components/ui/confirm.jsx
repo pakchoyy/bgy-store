@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Modal } from '@/components/ui/modal'
 import { CloseButton } from '@/components/ui/close-button'
 import { setGlobalConfirmer } from '@/lib/confirm-request'
 
@@ -48,30 +49,14 @@ export function ConfirmProvider({ children }) {
     return () => setGlobalConfirmer(null)
   }, [confirm])
 
-  useEffect(() => {
-    if (!dialog) return
-    const onKey = (e) => {
-      if (e.key === 'Escape') close(dialog.type === 'prompt' ? null : false)
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [dialog, close])
+  const cancel = () => close(dialog?.type === 'prompt' ? null : false)
 
   return (
     <ConfirmContext.Provider value={{ confirm, promptText }}>
       {children}
       {dialog && (
-        <div
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/40 p-4 backdrop-blur-sm"
-          onClick={() => close(dialog.type === 'prompt' ? null : false)}
-        >
-          <div
-            role="alertdialog"
-            aria-modal="true"
-            aria-label={dialog.title}
-            className="my-auto w-full max-w-sm overflow-hidden rounded-2xl bg-white shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
+        <Modal role="alertdialog" label={dialog.title} onClose={cancel} className="!m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl bg-white shadow-2xl">
+          <div>
             <div className="flex items-start gap-3 px-5 pt-4">
               <span
                 aria-hidden="true"
@@ -85,12 +70,12 @@ export function ConfirmProvider({ children }) {
                 <h2 className="text-base font-bold text-slate-900">{dialog.title}</h2>
                 {!!dialog.message && <p className="mt-1 text-sm leading-relaxed text-slate-600">{dialog.message}</p>}
               </div>
-              <CloseButton onClick={() => close(dialog.type === 'prompt' ? null : false)} className="h-7 w-7" />
+              <CloseButton onClick={cancel} className="h-7 w-7" />
             </div>
             {dialog.type === 'prompt' && (
               <div className="px-5 pt-3">
                 <Input
-                  autoFocus
+                  data-autofocus
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
                   placeholder={dialog.placeholder}
@@ -104,11 +89,11 @@ export function ConfirmProvider({ children }) {
               </div>
             )}
             <div className="flex gap-2 px-5 py-4">
-              <Button variant="outline" className="flex-1" onClick={() => close(dialog.type === 'prompt' ? null : false)}>
+              <Button variant="outline" className="flex-1" onClick={cancel}>
                 Batal
               </Button>
               <Button
-                autoFocus={dialog.type !== 'prompt'}
+                data-autofocus={dialog.type !== 'prompt' || undefined}
                 className={`flex-1 ${dialog.danger ? 'bg-red-600 hover:bg-red-700' : ''}`}
                 onClick={() => {
                   if (dialog.type === 'prompt') close(draft)
@@ -119,7 +104,7 @@ export function ConfirmProvider({ children }) {
               </Button>
             </div>
           </div>
-        </div>
+        </Modal>
       )}
     </ConfirmContext.Provider>
   )

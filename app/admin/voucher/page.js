@@ -1,3 +1,4 @@
+import { revalidateTag } from 'next/cache'
 import { assertAdminAction } from '@/lib/admin-auth'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase-server'
@@ -65,6 +66,7 @@ async function saveKupon(formData) {
     { key: 'promo_after_download_text', value: String(formData.get('text') || '').trim() },
   ]
   const { error } = await supabase.from('settings').upsert(rows, { onConflict: 'key' })
+  revalidateTag('store')
   redirect(`/admin/voucher?tab=kupon&toast=${error ? 'error' : 'success'}`)
 }
 
@@ -76,6 +78,7 @@ async function saveDownloadSettings(formData) {
   // checkbox: hidden "false" lalu checkbox "true" -> ambil nilai terakhir
   const rows = keys.map((key) => ({ key, value: String(formData.getAll(key).pop() ?? '') }))
   const { error } = await supabase.from('settings').upsert(rows, { onConflict: 'key' })
+  revalidateTag('store')
   redirect(`/admin/voucher?tab=kupon&toast=${error ? 'error' : 'success'}`)
 }
 

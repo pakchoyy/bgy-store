@@ -8,13 +8,7 @@ import { uploadMedia } from '@/lib/upload-media'
 import RichTextEditor from '@/components/admin/RichTextEditor'
 import FAQEditor from '@/components/admin/FAQEditor'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Textarea } from '@/components/ui/textarea'
-import { Card, CardContent, CardHeader } from '@/components/ui/card'
-import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Checkbox } from '@/components/ui/checkbox'
 import { useToast } from '@/components/ui/toast'
-import { Select } from '@/components/ui/select'
 import ProductCard from '@/components/public/ProductCard'
 
 const BADGE_OPTIONS = [
@@ -48,21 +42,15 @@ export default function ProductForm({ initialData, categories = [], productOptio
     faqs: [],
     category_id: '',
     type: 'free',
-    purchase_button_label: 'Beli Sekarang',
-    badges: [],
     badge_custom: '',
     is_featured: false,
-    sale_price: 0,
-    original_price: '',
     stock_type: 'unlimited',
-    stock_qty: 1,
     cover_path: initialData?.cover_path || '',
     file_path: initialData?.file_path || '',
     file_url: initialData?.file_url || '',
     file_name: initialData?.file_name || '',
     file_size: initialData?.file_size || '',
     mime_type: initialData?.mime_type || '',
-    card_layout: initialData?.card_layout || 'landscape',
     purchase_button_label: initialData?.purchase_button_label || 'Beli Sekarang',
     is_active: true,
     meta_title: '',
@@ -105,7 +93,7 @@ export default function ProductForm({ initialData, categories = [], productOptio
   const [savedDraft, setSavedDraft] = useState(false)
   const [draftError, setDraftError] = useState(false)
   const [pendingDraft, setPendingDraft] = useState(null)
-  const {dirty, markSaved, leave} = useUnsavedChanges(form)
+  const {dirty, leave} = useUnsavedChanges(form)
 
   useEffect(() => {
     setSavedDraft(false); setDraftError(false);
@@ -118,20 +106,14 @@ export default function ProductForm({ initialData, categories = [], productOptio
   }, [form, draftKey, dirty])
 
   useEffect(() => {
-    {
-      try {
-        const draft = localStorage.getItem(draftKey)
-        if (draft) {
-          const parsed = JSON.parse(draft)
-          if (parsed.title) setPendingDraft(parsed)
-        }
-      } catch {}
-    }
+    try {
+      const draft = JSON.parse(localStorage.getItem(draftKey) || 'null')
+      if (draft?.title) setPendingDraft(draft)
+    } catch {}
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   function applyPendingDraft() {
     if (!pendingDraft) return
-    setSlugManuallyEdited(true)
     const { _timestamp, ...rest } = pendingDraft
     setForm(prev => ({
       ...prev,
@@ -177,9 +159,6 @@ export default function ProductForm({ initialData, categories = [], productOptio
       return
     }
     setSaving(true)
-    const isDemo =
-      !process.env.NEXT_PUBLIC_SUPABASE_URL ||
-      process.env.NEXT_PUBLIC_SUPABASE_URL === 'your_supabase_url'
     const payload = {
       title: form.title,
       description: form.description,
@@ -229,18 +208,9 @@ export default function ProductForm({ initialData, categories = [], productOptio
       } else {
         addToast(isEditing ? 'Produk diperbarui!' : 'Produk berhasil disimpan!', 'success')
         if (data.warning) addToast(data.warning, 'error')
-        if (isDemo && typeof window !== 'undefined') {
-          const existing = JSON.parse(localStorage.getItem('_bgym_demo_products') || '[]')
-          const next = isEditing
-            ? existing.map((p) => (p.id === initialData.id ? { ...p, ...payload, id: p.id } : p))
-            : [...existing, { ...payload, id: 'demo-' + Date.now(), is_active: true }]
-          localStorage.setItem('_bgym_demo_products', JSON.stringify(next))
-        }
         localStorage.removeItem(draftKey)
-        setTimeout(() => {
-          router.push('/admin/produk')
-          router.refresh()
-        }, 600)
+        router.push('/admin/produk')
+        router.refresh()
       }
     } catch (e) {
       addToast(e.message || 'Gagal menyimpan', 'error')
@@ -265,8 +235,8 @@ export default function ProductForm({ initialData, categories = [], productOptio
       if (kind === 'cover') { setCoverPreview(media.url); updateField('cover_path', media.url) }
       else if (kind === 'preview') { updateField('preview_images', [...(form.preview_images || []), media.url].slice(0, 6)) }
       else { updateField('file_path', media.path); updateField('file_url', ''); updateField('file_size', (media.size / 1024 / 1024).toFixed(1) + ' MB') }
-      setToast({ type: 'success', message: 'File berhasil diunggah. Simpan produk untuk menerapkan perubahan.' })
-    } catch (error) { setToast({ type: 'error', message: error?.message || 'Unggahan gagal. Coba lagi.' }) }
+      addToast('File berhasil diunggah. Simpan produk untuk menerapkan perubahan.', 'success')
+    } catch (error) { addToast(error?.message || 'Unggahan gagal. Coba lagi.', 'error') }
     finally { uploadingRef.current = false; setUploading(false); e.target.value = '' }
   }
 

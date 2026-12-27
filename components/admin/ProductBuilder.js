@@ -7,7 +7,7 @@ import { formatRupiah } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
-import { Card, CardContent, CardHeader } from '@/components/ui/card'
+import { Card } from '@/components/ui/card'
 import { useToast } from '@/components/ui/toast'
 import { useConfirm } from '@/components/ui/confirm'
 import AddBlockModal from '@/components/admin/AddBlockModal'
@@ -723,7 +723,7 @@ export default function ProductBuilder({ products: initialProducts, categories =
                   {appearance.profileHandle && <p className="text-[11px] text-white/85">{appearance.profileHandle}</p>}
                 </div>
                 <div className="px-3 pb-6">
-                  <ProductStack products={previewProducts} contentBlocks={previewBlocks} emptyText="Tidak ada produk aktif" animate={false} />
+                  <ProductStack products={previewProducts} contentBlocks={previewBlocks} emptyText="Tidak ada produk aktif" />
                 </div>
               </div>
             </div>

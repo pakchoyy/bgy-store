@@ -1,7 +1,7 @@
 import { sanitizeHtml } from '@/lib/sanitize-html'
 import LynkShell from '@/components/public/LynkShell'
 import FAQAccordion from '@/components/public/FAQAccordion'
-import Link from 'next/link'
+import { notFound } from 'next/navigation'
 import AboutPage from '@/components/public/AboutPage'
 import TermsPage from '@/components/public/TermsPage'
 import { demoNavItems, demoSettings, demoFooterConfig } from '@/lib/demo-data'
@@ -147,8 +147,9 @@ export async function generateMetadata({ params }) {
 export default async function HalamanPage({ params }) {
   const { slug } = params
   const { page, navItems, appearance, footerConfig, announcement } = await getData(slug)
-  const isAbout = slug === 'tentang-kami' && page
-  const isTerms = slug === 'syarat-dan-ketentuan' && page
+  if (!page) notFound()
+  const isAbout = slug === 'tentang-kami'
+  const isTerms = slug === 'syarat-dan-ketentuan'
   const waUrl = whatsappUrl(appearance?.socialLinks)
 
   return (
@@ -157,19 +158,11 @@ export default async function HalamanPage({ params }) {
       navItems={navItems}
       footerConfig={footerConfig}
       announcement={announcement}
-      topBarTitle={page?.title || 'Halaman'}
+      topBarTitle={page.title}
       pageHasHeading
     >
       {isAbout ? <AboutPage /> : isTerms ? <TermsPage waUrl={waUrl} /> : (
       <div className="bg-white/95 rounded-2xl shadow-sm p-5">
-        {!page ? (
-          <div className="text-center py-8">
-            <h1 className="text-lg font-semibold text-gray-900 mb-2">Halaman tidak ditemukan</h1>
-            <Link href="/" className="text-sm font-semibold text-[#0ea5a0]">
-              Kembali ke Home
-            </Link>
-          </div>
-        ) : (
           <>
             <h1 className="text-xl font-semibold text-gray-900 mb-4">{page.title}</h1>
             {slug === 'faq' ? (
@@ -181,7 +174,6 @@ export default async function HalamanPage({ params }) {
               />
             )}
           </>
-        )}
       </div>
       )}
     </LynkShell>

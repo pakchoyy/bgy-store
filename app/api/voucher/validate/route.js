@@ -34,7 +34,7 @@ export async function GET(request) {
     const result = computeTotal(items, voucher)
     if (result.error) return NextResponse.json({ error: result.error }, { status: 400 })
     const { discount, total } = result
-    return NextResponse.json({ discount, code, message: total === 0 ? `Voucher ${code} berhasil dipakai. Produk ini jadi gratis!` : `Voucher ${code} berhasil dipakai. Hemat Rp ${discount.toLocaleString('id-ID')}.` })
+    return NextResponse.json({ discount, code, message: total === 0 ? `Voucher ${code} berhasil dipakai. Produk ini jadi gratis!` : `Voucher ${code} berhasil dipakai. Hemat Rp${discount.toLocaleString('id-ID')}.` })
   } catch (error) {
     console.error('voucher validation error:', error)
     return NextResponse.json({ error: 'Voucher belum dapat diperiksa.' }, { status: 500 })

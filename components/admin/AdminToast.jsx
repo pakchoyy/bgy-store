@@ -46,3 +46,11 @@ export default function AdminToast({ toast, message }) {
     </div>
   )
 }
+
+export function DemoBadge() {
+  return (
+    <p className="mb-6 rounded-lg border border-yellow-200 bg-yellow-50 px-4 py-2 text-sm text-yellow-800">
+      Mode Demo — Data tidak disimpan
+    </p>
+  )
+}

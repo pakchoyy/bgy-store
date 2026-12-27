@@ -1,3 +1,11 @@
 {
-  "extends": "next/core-web-vitals"
+  "extends": "next/core-web-vitals",
+  "env": { "es2022": true },
+  "rules": {
+    "no-undef": "error",
+    "no-dupe-keys": "error",
+    "react/no-unstable-nested-components": "error",
+    "react/no-unescaped-entities": "off",
+    "@next/next/no-img-element": "off"
+  }
 }
