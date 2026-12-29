@@ -9,7 +9,7 @@ const Stars = ({ value, className = '' }) => (
 const formatDate = (value) => new Date(value).toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Jakarta' })
 
 export default function ProductReviewList({ reviews, rating }) {
-  if (!reviews.length) {
+  if (!rating.count) {
     return <p className="py-8 text-center text-gray-500">Belum ada review untuk produk ini.</p>
   }
 
@@ -26,6 +26,7 @@ export default function ProductReviewList({ reviews, rating }) {
         </div>
       </div>
 
+      {reviews.length > 0 && rating.count > reviews.length && <p className="text-xs text-gray-600">Ulasan pilihan</p>}
       <div className="space-y-3">
         {reviews.map((review) => (
           <div key={review.id} className="rounded-lg border border-gray-200 bg-white p-4">

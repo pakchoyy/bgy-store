@@ -17,7 +17,7 @@ import { fetchStoreShell, demoShellData, hasSupabase } from '@/lib/store-shell'
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { whatsappUrl, parsePreviewImages, formatRupiah } from '@/lib/utils'
-import { maskAnonymous } from '@/lib/pick-reviews.mjs'
+import { maskAnonymous, pickReviews } from '@/lib/pick-reviews.mjs'
 import ProductStack from '@/components/public/ProductStack'
 import FlashCountdown from '@/components/public/FlashCountdown'
 import { SITE_URL } from '@/lib/site'
@@ -40,7 +40,7 @@ async function readerClient() {
 const getProduct = cache(async (slug) => {
   if (!hasSupabase()) return getProductFresh(slug)
   const { unstable_cache } = await import('next/cache')
-  return unstable_cache(getProductFresh, ['produk-detail-v2', slug], { revalidate: 3600, tags: ['store'] })(slug)
+  return unstable_cache(getProductFresh, ['produk-detail-v3', slug], { revalidate: 3600, tags: ['store'] })(slug)
 })
 
 async function getProductFresh(slug) {
@@ -95,7 +95,7 @@ async function getProductFresh(slug) {
     const trusted = await readerClient()
     const { data: ratings } = await trusted.from('product_reviews').select('id, reviewer_name, reviewer_institution, rating, comment, created_at, source').eq('product_id', product.id).eq('is_approved', true).order('created_at', { ascending: false }).limit(500)
     if (ratings?.length) rating = { count: ratings.length, average: Math.round((ratings.reduce((sum, r) => sum + Number(r.rating || 0), 0) / ratings.length) * 10) / 10, fromBgy: ratings.some((r) => r.source === 'bgy') }
-    reviews = (ratings || []).slice(0, 10).map(maskAnonymous)
+    reviews = pickReviews(ratings).map(maskAnonymous)
   }
 
   return { ...shell, product: product ? { ...product, ...delivery } : null, faqs, bundleItems, related: withPromo(related, parsePromo(promo.related_promo), product?.slug), promo, rating, reviews }

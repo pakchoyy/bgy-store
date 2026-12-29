@@ -1,24 +1,28 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { pickHomeReviews } from '../lib/pick-reviews.mjs'
+import { pickReviews } from '../lib/pick-reviews.mjs'
 
-const r = (id, name, comment) => ({ id, reviewer_name: name, comment })
+const LONG = 'Sangat membantu pekerjaan guru setiap hari di sekolah'
+const r = (id, name, comment, title, rating = 5) => ({ id, reviewer_name: name, comment, rating, product: { title } })
+const ids = (rows) => pickReviews(rows).map((x) => x.id)
 
-test('komentar sama dari produk PLUS dan PRO hanya tampil sekali', () => {
-  const rows = [r(1, 'Sapawi', 'Cepat dan lancar'), r(2, 'Sapawi', 'Cepat dan lancar'), r(3, 'Bu Ayu', 'Sangat terbantu untuk buat soal')]
-  assert.deepEqual(pickHomeReviews(rows).map((x) => x.id), [1, 3])
+test('maksimal 2 per aplikasi, terpanjang dulu; PLUS dan PRO dihitung satu aplikasi', () => {
+  assert.deepEqual(ids([
+    r(1, 'A', LONG, 'Buat Soal PLUS · 3 Bulan'),
+    r(2, 'B', `${LONG} sekali`, 'Buat Soal PRO · 6 Bulan'),
+    r(3, 'C', `${LONG} dan sekolah`, 'Buat Soal PRO · 6 Bulan'),
+    r(4, 'D', `${LONG}!`, 'Modul Ajar PRO · 6 Bulan'),
+  ]), [3, 2, 4])
+  assert.deepEqual(ids([r(1, 'A', LONG, 'Presensi Guru PLUS ✨'), r(2, 'B', `${LONG}!`, 'Presensi Siswa PRO 🚀'), r(3, 'C', `${LONG}!!`, 'Presensi Guru PRO 🚀')]), [3, 2])
 })
 
-test('penulis bernama maksimal satu kali; anonim tidak digabung', () => {
-  const rows = [r(1, 'Sapawi', 'Cepat dan lancar'), r(2, 'sapawi', 'Cepat dan akurat sekali'), r(3, 'Guru pengguna BGY', 'mudah,lengkap,memuaskan'), r(4, 'Guru pengguna BGY', 'KEREN DAN MUDAH DIGUNAKAN')]
-  assert.deepEqual(pickHomeReviews(rows).map((x) => x.id), [1, 3, 4])
+test('komentar pendek, kosong, bernada keluhan, atau bintang rendah tidak ditampilkan', () => {
+  assert.deepEqual(ids([r(1, 'A', 'Sangat membantu'), r(2, 'B', null), r(3, 'C', `${LONG}, tapi tolong ditambah mapel`), r(4, 'D', LONG, 'X', 3)]), [])
 })
 
-test('komentar terlalu pendek atau kosong dilewati, jumlah dibatasi', () => {
-  const rows = [r(1, 'A', 'ok'), r(2, 'B', null), ...Array.from({ length: 12 }, (_, i) => r(10 + i, `Guru ${i}`, `Komentar nomor ${i} yang cukup panjang`))]
-  const picked = pickHomeReviews(rows, 8)
-  assert.equal(picked.length, 8)
-  assert.ok(picked.every((x) => x.id >= 10))
+test('komentar sama dan penulis sama hanya sekali; anonim tidak digabung', () => {
+  assert.deepEqual(ids([r(1, 'Sapawi', `${LONG} 1`, 'X'), r(2, 'Ayu', `${LONG} 1`, 'Y'), r(3, 'sapawi', LONG, 'Z')]), [1])
+  assert.deepEqual(ids([r(1, 'Guru pengguna BGY', `${LONG} 1`, 'X'), r(2, 'Guru pengguna BGY', LONG, 'X')]), [1, 2])
 })
 
 import { shortProductTitle } from '../lib/pick-reviews.mjs'

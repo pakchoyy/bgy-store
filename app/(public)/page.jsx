@@ -3,7 +3,7 @@ import ProductStack from '@/components/public/ProductStack'
 import { fetchStoreShell, demoShellData, hasSupabase } from '@/lib/store-shell'
 import { demoProducts } from '@/lib/demo-data'
 import Testimonials from '@/components/public/Testimonials'
-import { pickHomeReviews } from '@/lib/pick-reviews.mjs'
+import { pickReviews } from '@/lib/pick-reviews.mjs'
 
 export const revalidate = 3600
 // Data toko sama untuk semua pengunjung; tanpa ini fetch Supabase membuat halaman selalu dinamis.
@@ -22,7 +22,7 @@ async function getData() {
   const { unstable_cache } = await import('next/cache')
   const reviews = await unstable_cache(fetchHomeReviews, ['home-reviews-v2'], { revalidate: 86400, tags: ['store'] })()
 
-  return { ...shell, products, reviews: pickHomeReviews(reviews, 16) }
+  return { ...shell, products, reviews: pickReviews(reviews) }
 }
 
 export default async function HomePage() {
@@ -60,7 +60,7 @@ async function fetchHomeReviews() {
     .gte('rating', 4)
     .not('comment', 'is', null)
     .order('created_at', { ascending: false })
-    .limit(80)
+    .limit(500)
   if (error) throw new Error(`home reviews: ${error.message}`)
   return data || []
 }
