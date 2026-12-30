@@ -95,7 +95,7 @@ export default function Testimonials({ reviews = [] }) {
   return (
     <section aria-labelledby="testimonials-title" className="my-1">
       <h2 id="testimonials-title" className="mb-2 inline-block rounded-full bg-[#123b35] px-3 py-1 text-xs font-bold text-white">
-        Kata guru yang sudah beli
+        Kata guru pengguna
       </h2>
       <div ref={trackRef} className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ overscrollBehaviorX: 'contain' }}>
         {reviews.map((review) => <Card key={review.id} review={review} />)}
