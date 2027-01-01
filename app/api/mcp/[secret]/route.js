@@ -5,5 +5,5 @@ export const runtime = 'nodejs'
 export const maxDuration = 30
 
 // Alamat berisi rahasia: dipakai oleh connector yang tidak bisa mengirim header Authorization.
-const run = (request, { params }) => handleMcp(request, params.secret)
+const run = async (request, { params }) => handleMcp(request, (await params).secret)
 export { run as GET, run as POST, run as DELETE }

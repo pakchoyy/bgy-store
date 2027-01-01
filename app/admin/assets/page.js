@@ -16,7 +16,8 @@ const assetSlots = [
   { key: 'promo_banner', label: 'Promo Banner', type: 'image' },
 ]
 
-export default async function AdminAssets({ searchParams }) {
+export default async function AdminAssets(props) {
+  const searchParams = await props.searchParams
   const supabase = await createClient()
   const toast = searchParams?.toast
   const isDemo = !process.env.NEXT_PUBLIC_SUPABASE_URL

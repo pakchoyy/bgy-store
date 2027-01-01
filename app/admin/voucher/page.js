@@ -93,7 +93,8 @@ function formatDiscount(voucher) {
   return `${voucher.discount_value}%`
 }
 
-export default async function AdminVoucher({ searchParams }) {
+export default async function AdminVoucher(props) {
+  const searchParams = await props.searchParams
   const supabase = await createClient()
   const toast = searchParams?.toast
   const tab = searchParams?.tab === 'kupon' ? 'kupon' : 'voucher'

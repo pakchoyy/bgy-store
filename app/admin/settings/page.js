@@ -23,7 +23,8 @@ async function saveSettings(formData) {
   redirect(`/admin/settings?tab=${raw._tab || 'umum'}&toast=success`)
 }
 
-export default async function AdminSettings({ searchParams }) {
+export default async function AdminSettings(props) {
+  const searchParams = await props.searchParams
   const supabase = await createClient()
   const toast = searchParams?.toast
   const activeTab = searchParams?.tab || 'umum'

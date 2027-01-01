@@ -44,7 +44,8 @@ function targetTypeLabel(type) {
   return map[type] || type
 }
 
-export default async function AdminNavigation({ searchParams }) {
+export default async function AdminNavigation(props) {
+  const searchParams = await props.searchParams
   const supabase = await createClient()
   const toast = searchParams?.toast
   const isDemo = !process.env.NEXT_PUBLIC_SUPABASE_URL

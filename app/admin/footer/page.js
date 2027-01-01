@@ -32,7 +32,8 @@ function getConfig(configs, key, fallback = '') {
   return found ? found.value : fallback
 }
 
-export default async function AdminFooter({ searchParams }) {
+export default async function AdminFooter(props) {
+  const searchParams = await props.searchParams
   const supabase = await createClient()
 
   const toast = searchParams?.toast

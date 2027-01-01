@@ -46,7 +46,8 @@ async function getCustomers(supabase) {
   return [...map.values()]
 }
 
-export default async function AdminPelanggan({ searchParams }) {
+export default async function AdminPelanggan(props) {
+  const searchParams = await props.searchParams
   const toast = searchParams?.toast
   const q = String(searchParams?.q || '').toLowerCase()
   const isDemo = !process.env.NEXT_PUBLIC_SUPABASE_URL

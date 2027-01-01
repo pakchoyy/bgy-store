@@ -132,7 +132,8 @@ async function getData(slug) {
   }
 }
 
-export async function generateMetadata({ params }) {
+export async function generateMetadata(props) {
+  const params = await props.params
   const { slug } = params
   const { page } = await getData(slug)
   if (!page) return { title: 'Halaman tidak ditemukan | Kreacy', robots: { index: false } }
@@ -144,7 +145,8 @@ export async function generateMetadata({ params }) {
   }
 }
 
-export default async function HalamanPage({ params }) {
+export default async function HalamanPage(props) {
+  const params = await props.params
   const { slug } = params
   const { page, navItems, appearance, footerConfig, announcement } = await getData(slug)
   if (!page) notFound()

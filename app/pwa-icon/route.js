@@ -1,7 +1,5 @@
 import { ImageResponse } from 'next/og'
 
-export const runtime = 'edge'
-
 export function GET(request) {
   const requested = Number(new URL(request.url).searchParams.get('size'))
   const size = [180, 192, 512].includes(requested) ? requested : 192

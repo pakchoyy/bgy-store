@@ -13,7 +13,8 @@ async function getData() {
   return fetchStoreShell()
 }
 
-export default async function CariPage({ searchParams }) {
+export default async function CariPage(props) {
+  const searchParams = await props.searchParams
   const { q = '', type: filterType = '', category: filterCategory = '' } = searchParams || {}
   const data = await getData()
   const { products, categories, navItems, appearance, footerConfig, announcement } = data

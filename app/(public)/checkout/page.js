@@ -27,7 +27,8 @@ async function getProducts({ slug, items }) {
   return ids.length ? ids.map((id) => rows.find((p) => p.id === id)).filter(Boolean) : rows.slice(0, 1);
 }
 
-export default async function CheckoutRoute({ searchParams }) {
+export default async function CheckoutRoute(props) {
+  const searchParams = await props.searchParams
   const products = (await getProducts({ slug: searchParams?.product, items: searchParams?.items })).filter((p) => p.type === 'paid');
   if (!products.length) {
     return <main className="flex min-h-screen items-center justify-center bg-[#eef7f5] px-4"><div className="rounded-2xl bg-white p-8 text-center shadow-sm"><h1 className="text-xl font-bold text-slate-900">Produk tidak ditemukan</h1><p className="mt-2 text-sm text-slate-500">Kembali ke halaman produk dan coba lagi.</p><Link href="/produk" className="mt-5 inline-flex min-h-10 items-center rounded-xl bg-emerald-600 px-4 py-2 text-sm font-bold text-white">Lihat produk</Link></div></main>;

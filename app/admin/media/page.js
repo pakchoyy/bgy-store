@@ -18,7 +18,8 @@ const demoMedia = [
   { id: 'm6', name: 'default-cover.jpg', size: '89 KB', type: 'image', date: '2026-01-12', color: '#0d7a8a' },
 ]
 
-export default async function AdminMedia({ searchParams }) {
+export default async function AdminMedia(props) {
+  const searchParams = await props.searchParams
   const supabase = await createClient()
   const toast = searchParams?.toast
   const filter = searchParams?.filter || 'all'

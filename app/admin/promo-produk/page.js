@@ -28,7 +28,8 @@ async function simpan(formData) {
 
 const inp = 'mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none focus:border-[#25bd83] focus:ring-2 focus:ring-emerald-100'
 
-export default async function PromoProduk({ searchParams }) {
+export default async function PromoProduk(props) {
+  const searchParams = await props.searchParams
   const supabase = await createClient()
   const { data } = await supabase.from('settings').select('value').eq('key', 'related_promo').maybeSingle()
   const promo = parsePromo(data?.value)

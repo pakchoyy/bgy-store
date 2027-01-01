@@ -28,7 +28,8 @@ async function saveAnnouncement(formData) {
   redirect('/admin/announcement?toast=success')
 }
 
-export default async function AdminAnnouncement({ searchParams }) {
+export default async function AdminAnnouncement(props) {
+  const searchParams = await props.searchParams
   const isDemo = !process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL === 'your_supabase_url'
   let supabase
   if (!isDemo) {

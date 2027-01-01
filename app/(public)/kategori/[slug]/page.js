@@ -26,7 +26,8 @@ async function getData(slug) {
   }
 }
 
-export async function generateMetadata({ params }) {
+export async function generateMetadata(props) {
+  const params = await props.params
   const { category } = await getData(params.slug)
   if (!category) return { title: 'Kategori tidak ditemukan | Kreacy', robots: { index: false } }
   return {
@@ -35,7 +36,8 @@ export async function generateMetadata({ params }) {
   }
 }
 
-export default async function KategoriPage({ params }) {
+export default async function KategoriPage(props) {
+  const params = await props.params
   const { slug } = params
   const data = await getData(slug)
   const { category, products, navItems, appearance, footerConfig, announcement } = data

@@ -100,7 +100,8 @@ const alertPath = <path strokeLinecap="round" strokeLinejoin="round" strokeWidth
 
 const waButton = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 text-sm font-bold text-white'
 
-export default async function TerimaKasihPage({ searchParams }) {
+export default async function TerimaKasihPage(props) {
+  const searchParams = await props.searchParams
   const token = searchParams?.token || ''
   const orderId = searchParams?.order || ''
   const fileId = searchParams?.file || ''

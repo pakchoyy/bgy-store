@@ -109,7 +109,8 @@ const typeColors = {
   donasi: 'bg-amber-100 text-amber-700',
 }
 
-export default async function AdminPesanan({ searchParams }) {
+export default async function AdminPesanan(props) {
+  const searchParams = await props.searchParams
   const supabase = await createClient()
   const toast = searchParams?.toast
   const statusFilter = searchParams?.status || 'all'

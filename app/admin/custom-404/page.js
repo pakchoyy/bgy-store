@@ -27,7 +27,8 @@ async function saveCustom404(formData) {
   redirect('/admin/custom-404?toast=success')
 }
 
-export default async function AdminCustom404({ searchParams }) {
+export default async function AdminCustom404(props) {
+  const searchParams = await props.searchParams
   const supabase = await createClient()
   const toast = searchParams?.toast
   const isDemo = !process.env.NEXT_PUBLIC_SUPABASE_URL

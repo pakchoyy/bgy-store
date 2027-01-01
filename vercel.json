@@ -3,7 +3,8 @@
   "git": {
     "deploymentEnabled": {
       "main": true,
-      "ccr-*": false
+      "ccr-*": false,
+      "pindah-cloudflare": false
     }
   },
   "crons": [

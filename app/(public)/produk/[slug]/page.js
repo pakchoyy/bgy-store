@@ -101,7 +101,8 @@ async function getProductFresh(slug) {
   return { ...shell, product: product ? { ...product, ...delivery } : null, faqs, bundleItems, related: withPromo(related, parsePromo(promo.related_promo), product?.slug), promo, rating, reviews }
 }
 
-export async function generateMetadata({ params }) {
+export async function generateMetadata(props) {
+  const params = await props.params
   const { product } = await getProduct(params.slug)
   if (!product) return { title: 'Produk tidak ditemukan', robots: { index: false } }
   const title = product.meta_title || `${product.title} | Kreacy`
@@ -120,7 +121,8 @@ export async function generateMetadata({ params }) {
   }
 }
 
-export default async function ProdukDetailPage({ params }) {
+export default async function ProdukDetailPage(props) {
+  const params = await props.params
   const { slug } = params
   const data = await getProduct(slug)
   if (!data.product && hasSupabase()) {

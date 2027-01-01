@@ -1,7 +1,6 @@
 import { ImageResponse } from 'next/og'
 import { demoProducts } from '@/lib/demo-data'
 
-export const runtime = 'edge'
 const size = { width: 1200, height: 630 }
 
 const plain = (text) => String(text || '').replace(/[^\p{L}\p{N}\p{P}\p{Zs}]/gu, '').replace(/\s+/g, ' ').trim()
@@ -23,7 +22,8 @@ async function loadProduct(slug) {
   return rows[0] || null
 }
 
-export async function GET(request, { params }) {
+export async function GET(request, context) {
+  const params = await context.params
   const product = await loadProduct(params.slug)
   const title = plain(product?.title) || 'Kreacy'
   const isFree = product?.type === 'free' || !Number(product?.sale_price)

@@ -37,3 +37,8 @@ next-env.d.ts
 
 # lampiran alat AI (tangkapan layar)
 .codex-remote-attachments/
+
+# cloudflare
+.open-next/
+.wrangler/
+.dev.vars*
